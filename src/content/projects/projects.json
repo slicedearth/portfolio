@@ -5,16 +5,16 @@
     "title": "WHOISleuth",
     "eyebrow": "Domains and brand protection",
     "image": "whoisleuth-dark.webp",
-    "image_alt": "WHOISleuth homepage in dark mode with fictional domain candidates and evidence panels",
+    "image_alt": "WHOISleuth dark homepage with a fictional domain lookup, candidate list and monitoring summary",
     "githubURL": "https://github.com/slicedearth/whoisleuth",
     "deployedURL": "https://www.whoisleuth.com/demo",
     "deployedLabel": "Try the demo",
     "caseStudyURL": "https://github.com/slicedearth/whoisleuth/blob/main/docs/engineering-case-study.md",
     "caseStudyLabel": "Case study",
-    "description": "A domain and brand investigation workspace for reviewing evidence, comparing lookalikes and preparing case handoffs.",
+    "description": "A local-first workspace for investigating domains, IP addresses and brand lookalikes, with evidence organised into reviewable cases.",
     "highlights": [
-      "Review source-linked registration, DNS, certificate, website and network evidence, including gaps and conflicting observations.",
-      "The public demo uses fictional records, with no live investigation or sign-in required."
+      "Inspect source-linked registration, DNS, certificate, website and network findings, or review supplied messages and files locally.",
+      "The public demo uses fictional evidence without sign-in or live collection. A CLI also supports saved lookups and offline comparisons."
     ],
     "tags": ["SvelteKit", "TypeScript", "Node.js"],
     "presentation": "featured"
@@ -25,14 +25,14 @@
     "title": "ZoneSkein",
     "eyebrow": "DNS inspection and change planning",
     "image": "zoneSkein.webp",
-    "image_alt": "ZoneSkein homepage introducing its DNS investigation and change-planning workbench",
+    "image_alt": "ZoneSkein homepage with DNS record examples and links to inspection and change-planning tools",
     "githubURL": "https://github.com/slicedearth/zoneskein",
     "deployedURL": "https://www.zoneskein.com/",
     "deployedLabel": "Open the workbench",
-    "description": "A DNS workbench for domain owners and web teams, connecting record inspection with local change plans.",
+    "description": "A browser-based DNS workbench for inspecting records, validating trust chains and rehearsing changes before they reach production.",
     "highlights": [
-      "Compare resolver answers, inspect mail policies and trace DNSSEC trust chains.",
-      "Draft and export DNS changes without publishing records or accessing a provider account."
+      "Map domain dependencies and compare resolver answers, with focused tools for mail policies, certificates and DNSSEC.",
+      "Draft records and plan rollout or rollback locally, without signing in to or changing a DNS provider."
     ],
     "tags": ["React", "TypeScript", "DNS"],
     "presentation": "secondary",
