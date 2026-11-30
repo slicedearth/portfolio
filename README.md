@@ -27,6 +27,11 @@ and lightweight across desktop, tablet and mobile layouts.
 
 Node.js 24 is used locally, in CI and for Netlify builds.
 
+`npm run check` checks Astro templates with the official TypeScript 6 API
+compatibility package, then checks ordinary TypeScript files with TypeScript 7.
+Both compilers are kept side by side because Astro's template checker still
+requires the JavaScript compiler API. Node type definitions follow Node.js 24.
+
 When `PUBLIC_GA_TRACKING_ID` is configured, the site records page visits and
 named outbound project, case-study, repository and profile clicks. Advertising
 personalisation and Google Signals are disabled. Builds without the variable do
