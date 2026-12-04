@@ -182,30 +182,40 @@ test("project screenshots remain fully visible across major viewports", async ({
     }
 
     const imageStates = await projectImages.evaluateAll(images =>
-      images.map(image => {
-        const element = image as HTMLImageElement
-        const bounds = element.getBoundingClientRect()
-        const frameBounds = element.closest("figure")!.getBoundingClientRect()
-        const card = element.closest<HTMLElement>("[data-project-card]")!
-        const mediaBounds = element.closest("a")!.getBoundingClientRect()
-        const contentBounds = card.querySelector("h3")!.getBoundingClientRect()
+      Promise.all(
+        images.map(async image => {
+          const element = image as HTMLImageElement
+          // Measure the selected file without srcset's density-adjusted rounding.
+          const asset = new Image()
+          asset.src = element.currentSrc
+          await asset.decode()
+          const bounds = element.getBoundingClientRect()
+          const frameBounds = element.closest("figure")!.getBoundingClientRect()
+          const card = element.closest<HTMLElement>("[data-project-card]")!
+          const mediaBounds = element.closest("a")!.getBoundingClientRect()
+          const contentBounds = card
+            .querySelector("h3")!
+            .getBoundingClientRect()
 
-        return {
-          complete: element.complete,
-          naturalHeight: element.naturalHeight,
-          naturalWidth: element.naturalWidth,
-          bounds: bounds.toJSON(),
-          frameBounds: frameBounds.toJSON(),
-          variant: card.dataset.projectVariant,
-          mediaBounds: mediaBounds.toJSON(),
-          contentBounds: contentBounds.toJSON(),
-        }
-      }),
+          return {
+            complete: element.complete,
+            naturalHeight: asset.naturalHeight,
+            naturalWidth: asset.naturalWidth,
+            bounds: bounds.toJSON(),
+            frameBounds: frameBounds.toJSON(),
+            variant: card.dataset.projectVariant,
+            mediaBounds: mediaBounds.toJSON(),
+            contentBounds: contentBounds.toJSON(),
+          }
+        }),
+      ),
     )
 
     for (const image of imageStates) {
       expect(image.complete).toBe(true)
-      expect(image.naturalWidth).toBeGreaterThan(0)
+      expect(image.naturalWidth).toBeGreaterThanOrEqual(
+        Math.floor(image.bounds.width),
+      )
       expect(image.naturalHeight).toBeGreaterThan(0)
       // Responsive image candidates may round their intrinsic height by a pixel.
       const naturalHeight =

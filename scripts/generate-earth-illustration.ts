@@ -56,12 +56,12 @@ const sinTilt = Math.sin(longitudeTilt)
 const width = 1440
 const height = 1390
 const radius = 517
-const normalX = -0.33
-const normalZ = 0.285
+const normalX = -0.3
+const normalZ = 0.28
 const normalY = Math.sqrt(1 - normalX ** 2 - normalZ ** 2)
 const plane = 0.19
 const capRadius = Math.sqrt(1 - plane ** 2)
-const offset = 0.316
+const offset = 0.289
 const pixels = Buffer.alloc(width * height * 4)
 const clamp = (value: number) => Math.max(0, Math.min(1, value))
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
@@ -72,11 +72,11 @@ function grain(x: number, y: number) {
   return ((hash ^ (hash >>> 16)) >>> 0) / 4294967295
 }
 
-const ocean: RGB = [36, 76, 110]
-const continent: RGB = [143, 169, 156]
-const coast: RGB = [171, 200, 188]
+const ocean: RGB = [36, 86, 119]
+const continent: RGB = [153, 181, 162]
+const coast: RGB = [188, 204, 180]
 
-function surfaceColour(x: number, y: number, z: number, speckle: number): RGB {
+function surfaceColour(x: number, y: number, z: number): RGB {
   const east = x * cosTilt + y * sinTilt
   const north = y * cosTilt - x * sinTilt
   const forward = z * cosLat - north * sinLat
@@ -94,69 +94,65 @@ function surfaceColour(x: number, y: number, z: number, speckle: number): RGB {
     Math.floor((0.5 - lat / Math.PI) * mapHeight),
   )
   const landCover = land[v * mapWidth + u] / 255
-  const edge = clamp(1 - Math.abs(landCover - 0.52) * 7)
-  const daylight = clamp(0.42 * y - 0.33 * x + 0.78 * z)
-  const shade = 0.48 + 0.48 * daylight
+  const edge = clamp(1 - Math.abs(landCover - 0.52) * 6)
+  const daylight = clamp(0.48 * y - 0.36 * x + 0.77 * z)
+  const shade = 0.43 + 0.57 * daylight
   const line = (angle: number, scale: number) =>
     clamp((0.018 - Math.abs(Math.sin(angle * 12))) * scale)
-  const grid = Math.max(line(lat, 65), line(lon, 55 * Math.cos(lat)))
-  const texture =
-    Math.sin(39 * north + 32 * east + 5 * Math.sin(9 * north)) +
-    0.55 * Math.sin(57 * east - 31 * north)
-  const hatch = Math.sin((x + 0.54 * y) * 530 + z * 17 + texture) > 0.62 ? 1 : 0
-  const shading = speckle * 7 + texture * 2.4 - hatch * (3 + 7 * (1 - daylight))
-  const rim = clamp(1 - z / 0.077)
-  return ocean.map((channel, i) =>
-    mix(
-      mix(mix(channel, continent[i], landCover), coast[i], edge * 0.7) * shade +
-        grid * (1 - landCover * 0.6) * 16 +
-        shading,
-      coast[i] * 0.69,
-      rim * 0.65,
-    ),
+  const grid = Math.max(line(lat, 65), line(lon, 50 * Math.cos(lat)))
+  const shelf = 0.92 + 0.08 * Math.cos(lat * 2)
+  return ocean.map(
+    (channel, i) =>
+      mix(
+        mix(channel * shelf, continent[i], landCover),
+        coast[i],
+        edge * 0.84,
+      ) *
+        shade +
+      grid * (1 - landCover * 0.7) * 18,
   ) as RGB
 }
 
 const core: RGB[] = [
-  [173, 138, 102],
-  [123, 91, 73],
-  [109, 109, 112],
-  [77, 94, 102],
-  [111, 135, 137],
+  [160, 133, 102],
+  [138, 107, 89],
+  [111, 106, 101],
+  [102, 116, 113],
+  [72, 94, 106],
+  [115, 139, 140],
 ]
 
 function interiorColour(x: number, y: number, z: number, speckle: number): RGB {
+  const across = (normalY * x - normalX * y) / Math.hypot(normalX, normalY)
+  const slope = (z - plane * normalZ) / Math.hypot(normalX, normalY)
   const radial =
     Math.hypot(x - plane * normalX, y - plane * normalY, z - plane * normalZ) /
     capRadius
-  const angle = Math.atan2(y - plane * normalY, x - plane * normalX)
+  const angle = Math.atan2(slope, across)
   const bedding =
     radial +
-    0.008 * Math.sin(angle * 9 + radial * 6) +
-    0.006 * Math.sin(angle * 17 - radial * 20)
+    0.014 * Math.sin(angle * 5 + radial * 8) +
+    0.005 * Math.sin(angle * 17 - radial * 20)
   const layer =
-    bedding < 0.23
+    bedding < 0.19
       ? 0
-      : bedding < 0.43
+      : bedding < 0.36
         ? 1
-        : bedding < 0.68
+        : bedding < 0.55
           ? 2
-          : bedding < 0.93
+          : bedding < 0.7
             ? 3
-            : 4
+            : bedding < 0.95
+              ? 4
+              : 5
   const strata =
-    5 * Math.sin(bedding * 185) +
-    4 * Math.sin(bedding * 407 + Math.cos(angle * 9)) -
-    (Math.sin(bedding * 560) > 0.65 ? 9 : 0)
-  const hatch = Math.sin(x * 695 + y * 210) > 0.65 ? 5 : 0
-  const light = 0.91 - x * 0.1 + y * 0.09
+    5 * Math.sin(bedding * 146) +
+    4 * Math.sin(bedding * 315 + Math.cos(angle * 9)) -
+    (Math.sin(bedding * 440) > 0.62 ? 9 : 0)
+  const light = 0.96 - across * 0.14 - slope * 0.07
   const lip = clamp((radial - 0.979) / 0.021)
   return core[layer].map((channel, i) =>
-    mix(
-      channel * light + strata + speckle * 11 - hatch,
-      coast[i] * 0.83,
-      lip * 0.64,
-    ),
+    mix(channel * light + strata + speckle * 13, coast[i] * 0.8, lip * 0.45),
   ) as RGB
 }
 
@@ -179,7 +175,7 @@ for (let row = 0; row < height; row += 1) {
       const heightOnAxis = normalX * x + normalY * y + normalZ * z
       const cameraDepth = z + normalZ * shift
       if (side * (heightOnAxis - plane) >= 0 && cameraDepth > depth) {
-        colour = surfaceColour(x, y, z, speckle)
+        colour = surfaceColour(x, y, z)
         depth = cameraDepth
       }
       if (side === 1) continue

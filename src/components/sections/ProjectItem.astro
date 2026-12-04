@@ -29,10 +29,11 @@ const primaryType = deployedURL
   : caseStudyURL
     ? "project_case_study_link"
     : "project_github_link"
-const sizes =
-  presentation === "featured"
-    ? "(min-width: 90rem) 56rem, (min-width: 64rem) 62vw, 100vw"
-    : "(min-width: 90rem) 42rem, (min-width: 48rem) 50vw, 100vw"
+const sizes = {
+  featured: "(min-width: 96rem) 56rem, (min-width: 64rem) 62vw, 100vw",
+  secondary: "(min-width: 96rem) 46rem, (min-width: 64rem) 53vw, 100vw",
+  compact: "(min-width: 96rem) 43rem, (min-width: 44rem) 50vw, 100vw",
+}[presentation]
 ---
 
 <article
