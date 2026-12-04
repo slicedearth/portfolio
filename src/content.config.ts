@@ -19,7 +19,8 @@ const projects = defineCollection({
       .enum(["featured", "secondary", "compact"])
       .default("compact"),
     description: z.string(),
-    highlights: z.array(z.string()).min(1).max(3),
+    detail: z.string().optional(),
+    caption: z.string().optional(),
     tags: z.array(z.string()).max(4),
   }),
 })

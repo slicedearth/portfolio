@@ -10,20 +10,16 @@ public data and useful web tools.
 
 - [Astro](https://astro.build/)
 - [Tailwind CSS](https://tailwindcss.com/)
-- [Three.js](https://threejs.org/)
 - [Playwright](https://playwright.dev/)
 - [axe-core](https://github.com/dequelabs/axe-core)
 
 The site renders with Astro and uses native browser controls for navigation.
-The hero starts with an optimised static image. On wide viewports, it
-progressively loads a matching Three.js scene with a sliced globe, restrained
-route movement and pointer interaction. Narrow layouts, reduced-motion
-preferences and data-saving connections retain the static version. The static
-view control stops the renderer; preference changes and optional loading or
-WebGL failures also restore the poster. No preference is stored between visits.
+The cover uses a pre-rendered Earth illustration made with Natural Earth
+geographic data. It is served as a responsive image with no client-side
+renderer.
 
-The featured project uses a static, responsive screenshot so it remains clear
-and lightweight across desktop, tablet and mobile layouts.
+The project gallery pairs responsive screenshots with links to the live
+projects, their source code and documentation.
 
 Node.js 24 is used locally, in CI and for Netlify builds.
 
@@ -57,8 +53,7 @@ or on the first interaction.
 | `npm run format:check`       | Check source formatting                              |
 
 The performance budget caps initial and deferred JavaScript, CSS, fonts, HTML
-and generated images. The optional desktop hero scene has separate raw and gzip
-limits so its cost cannot weaken the budgets for the rest of the site.
+and generated images.
 
 CI checks the responsive Chromium experience plus focused Firefox and WebKit
 smoke coverage with one browser worker. Analytics requests are intercepted and

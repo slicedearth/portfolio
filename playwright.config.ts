@@ -29,7 +29,7 @@ export default defineConfig({
   projects: [
     {
       name: "desktop",
-      testMatch: /(?:portfolio|hero|analytics)\.spec\.ts/,
+      testMatch: /(?:portfolio|analytics)\.spec\.ts/,
       use: {
         browserName: "chromium",
         viewport: { width: 1440, height: 900 },

@@ -1,133 +1,82 @@
 ---
 import { Image } from "astro:assets"
-import { ArrowUpRight, BookOpen, GitBranch } from "@lucide/astro"
+import type { CollectionEntry } from "astro:content"
+import { ArrowUpRight } from "@lucide/astro"
 
-interface Props {
-  title: string
-  eyebrow: string
+type Props = Omit<CollectionEntry<"projects">["data"], "image"> & {
   image: ImageMetadata
-  imageAlt: string
-  description: string
-  highlights: string[]
-  tags: string[]
-  githubURL: string
-  deployedURL?: string
-  deployedLabel?: string
-  caseStudyURL?: string
-  caseStudyLabel?: string
-  variant?: "featured" | "secondary" | "compact"
 }
 const {
   title,
   eyebrow,
   image,
-  imageAlt,
+  image_alt: imageAlt,
   description,
-  highlights,
+  detail,
+  caption,
   tags,
   githubURL,
   deployedURL,
   deployedLabel = "Open project",
   caseStudyURL,
   caseStudyLabel = "Read more",
-  variant = "compact",
+  presentation = "compact",
 } = Astro.props
-const isFeature = variant !== "compact"
+const isFeature = presentation !== "compact"
 const primaryLink = deployedURL ?? caseStudyURL ?? githubURL
 const primaryType = deployedURL
   ? "project_website_link"
   : caseStudyURL
     ? "project_case_study_link"
     : "project_github_link"
+const sizes =
+  presentation === "featured"
+    ? "(min-width: 90rem) 56rem, (min-width: 64rem) 62vw, 100vw"
+    : "(min-width: 90rem) 42rem, (min-width: 48rem) 50vw, 100vw"
 ---
 
 <article
   data-project-card
-  data-project-variant={variant}
-  data-reveal
-  class:list={[
-    "group min-w-0 overflow-hidden rounded-md border border-line bg-card",
-    isFeature ? "lg:col-span-2 lg:grid lg:items-stretch" : "flex flex-col",
-    variant === "featured" && "lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]",
-    variant === "secondary" && "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]",
-  ]}
+  data-project-variant={presentation}
+  class:list={["project", `project--${presentation}`]}
 >
-  <a
-    href={primaryLink}
-    rel="noopener noreferrer"
-    target="_blank"
-    aria-label={`Open ${title}`}
-    aria-describedby="external-window-note"
-    data-analytics-type={primaryType}
-    data-analytics-item={title}
-    class:list={[
-      "min-w-0 overflow-hidden focus-visible:outline-offset-[-4px]",
-      isFeature
-        ? "flex items-center bg-surface p-3 sm:p-4"
-        : "block shrink-0 border-b border-line bg-bg",
-      variant === "secondary" && "lg:order-2",
-    ]}
-  >
-    <figure
-      class:list={[
-        "relative w-full min-h-0",
-        isFeature && "overflow-hidden rounded-sm bg-bg ring-1 ring-line",
-      ]}
+  <header class="project-heading">
+    <p class="project-kicker">{eyebrow}</p>
+    <h3 class="project-title">{title}</h3>
+  </header>
+  <figure class="project-preview">
+    <a
+      href={primaryLink}
+      rel="noopener noreferrer"
+      target="_blank"
+      aria-label={`Open ${title}`}
+      aria-describedby="external-window-note"
+      data-analytics-type={primaryType}
+      data-analytics-item={title}
+      class="project-image-link"
     >
       <Image
         src={image}
         alt={imageAlt}
-        width={isFeature ? 1600 : 960}
+        width={isFeature ? 1800 : 1080}
         layout="constrained"
-        quality={84}
+        sizes={sizes}
+        quality={86}
         loading="lazy"
         data-project-image
-        class="h-auto w-full object-contain"
+        class="block h-auto w-full"
       />
-    </figure>
-  </a>
-  <div
-    class:list={[
-      "flex min-w-0 flex-1 flex-col p-5 sm:p-6",
-      isFeature && "lg:justify-center lg:p-8",
-      variant === "featured" && "min-[1920px]:p-10",
-    ]}
-  >
-    <p class="font-code text-xs leading-relaxed text-accent sm:text-sm">
-      {eyebrow}
-    </p>
-    <h3
-      class:list={[
-        "mt-2 font-semibold text-white",
-        isFeature
-          ? "text-2xl sm:text-3xl min-[1920px]:text-4xl"
-          : "text-xl sm:text-2xl",
-      ]}
-    >
-      {title}
-    </h3>
-    <p
-      class:list={[
-        "mt-3 leading-relaxed text-gray-200",
-        isFeature ? "text-base min-[1920px]:text-lg" : "text-sm sm:text-base",
-      ]}
-    >
-      {description}
-    </p>
-    <ul class="mt-4 space-y-2 text-sm leading-relaxed text-muted">
-      {highlights.map(highlight => (
-        <li class="border-l border-accent/40 pl-3">{highlight}</li>
-      ))}
-    </ul>
-    <ul
-      class="mt-4 flex flex-wrap gap-x-4 gap-y-1 font-code text-xs text-muted"
-      aria-label={`${title} technologies and focus areas`}
-    >
-      {tags.map(tag => (
-        <li>{tag}</li>
-      ))}
-    </ul>
-    <div class:list={["pt-5", !isFeature && "mt-auto"]}>
+    </a>
+    {caption && (
+      <figcaption class="mt-2 text-sm leading-relaxed text-muted">
+        {caption}
+      </figcaption>
+    )}
+  </figure>
+  <div class="project-body">
+    <p class="project-description">{description}</p>
+    {detail && <p class="project-detail">{detail}</p>}
+    <div class="project-actions">
       {deployedURL && (
         <a
           href={deployedURL}
@@ -137,15 +86,13 @@ const primaryType = deployedURL
           aria-describedby="external-window-note"
           data-analytics-type="project_website_link"
           data-analytics-item={title}
-          class="inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-bg transition-colors hover:bg-accent-dark motion-reduce:transition-none"
+          class={isFeature ? "action-primary" : "action-text project-open"}
         >
-          <>
-            <span>{deployedLabel}</span>
-            <ArrowUpRight size={16} aria-hidden="true" />
-          </>
+          {deployedLabel}
+          <ArrowUpRight class="shrink-0" size={16} aria-hidden="true" />
         </a>
       )}
-      <div class="mt-2 flex flex-wrap gap-x-5 text-sm text-gray-300">
+      <div class="project-references">
         <a
           href={githubURL}
           rel="noopener noreferrer"
@@ -154,10 +101,10 @@ const primaryType = deployedURL
           aria-describedby="external-window-note"
           data-analytics-type="project_github_link"
           data-analytics-item={title}
-          class="inline-flex min-h-11 items-center gap-2 underline-offset-4 hover:text-accent hover:underline"
+          class="action-text"
         >
-          <GitBranch size={15} aria-hidden="true" />
-          <span>Source code</span>
+          Source code
+          <ArrowUpRight class="shrink-0" size={14} aria-hidden="true" />
         </a>
         {caseStudyURL && (
           <a
@@ -168,15 +115,18 @@ const primaryType = deployedURL
             aria-describedby="external-window-note"
             data-analytics-type="project_case_study_link"
             data-analytics-item={title}
-            class="inline-flex min-h-11 items-center gap-2 underline-offset-4 hover:text-accent hover:underline"
+            class="action-text"
           >
-            <>
-              <BookOpen size={15} aria-hidden="true" />
-              <span>{caseStudyLabel}</span>
-            </>
+            {caseStudyLabel}
+            <ArrowUpRight class="shrink-0" size={14} aria-hidden="true" />
           </a>
         )}
       </div>
     </div>
+    <ul class="project-tags" aria-label={`${title} technologies`}>
+      {tags.map(tag => (
+        <li>{tag}</li>
+      ))}
+    </ul>
   </div>
 </article>

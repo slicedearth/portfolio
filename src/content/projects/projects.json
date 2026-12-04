@@ -3,7 +3,7 @@
     "id": "whoisleuth",
     "order": 1,
     "title": "WHOISleuth",
-    "eyebrow": "Domains and brand protection",
+    "eyebrow": "Domain intelligence",
     "image": "whoisleuth-dark.webp",
     "image_alt": "WHOISleuth dark homepage with a fictional domain lookup, candidate list and monitoring summary",
     "githubURL": "https://github.com/slicedearth/whoisleuth",
@@ -11,11 +11,8 @@
     "deployedLabel": "Try the demo",
     "caseStudyURL": "https://github.com/slicedearth/whoisleuth/blob/main/docs/engineering-case-study.md",
     "caseStudyLabel": "Case study",
-    "description": "A local-first workspace for investigating domains, IP addresses and brand lookalikes, with evidence organised into reviewable cases.",
-    "highlights": [
-      "Inspect source-linked registration, DNS, certificate, website and network findings, or review supplied messages and files locally.",
-      "The public demo uses fictional evidence without sign-in or live collection. A CLI also supports saved lookups and offline comparisons."
-    ],
+    "description": "Investigate unfamiliar domains and brand lookalikes, then organise the evidence into cases you can review and compare.",
+    "detail": "Registration, DNS, certificate and website findings link back to their sources. The public demo uses fictional records and runs without sign-in or live lookups.",
     "tags": ["SvelteKit", "TypeScript", "Node.js"],
     "presentation": "featured"
   },
@@ -23,18 +20,15 @@
     "id": "zoneskein",
     "order": 2,
     "title": "ZoneSkein",
-    "eyebrow": "DNS inspection and change planning",
+    "eyebrow": "DNS operations",
     "image": "zoneSkein.webp",
     "image_alt": "ZoneSkein homepage with DNS record examples and links to inspection and change-planning tools",
     "githubURL": "https://github.com/slicedearth/zoneskein",
     "deployedURL": "https://www.zoneskein.com/",
     "deployedLabel": "Open the workbench",
-    "description": "A browser-based DNS workbench for inspecting records, validating trust chains and rehearsing changes before they reach production.",
-    "highlights": [
-      "Map domain dependencies and compare resolver answers, with focused tools for mail policies, certificates and DNSSEC.",
-      "Draft records and plan rollout or rollback locally, without signing in to or changing a DNS provider."
-    ],
-    "tags": ["React", "TypeScript", "DNS"],
+    "description": "A browser workbench for troubleshooting DNS and planning changes before they reach production.",
+    "detail": "Compare resolver answers and map dependencies. The change lab lets you draft records and review a rollout or rollback without changing a DNS provider.",
+    "tags": ["React", "TypeScript"],
     "presentation": "secondary",
     "caseStudyURL": "https://github.com/slicedearth/zoneskein/blob/main/docs/ARCHITECTURE.md",
     "caseStudyLabel": "Architecture"
@@ -43,7 +37,7 @@
     "id": "breach-gazette",
     "order": 3,
     "title": "Breach Gazette",
-    "eyebrow": "Breach records and public data",
+    "eyebrow": "Public breach records",
     "image": "breachGazette.webp",
     "image_alt": "Breach Gazette homepage with notification search and distinct public-record categories",
     "githubURL": "https://github.com/slicedearth/breachgazette",
@@ -51,17 +45,14 @@
     "deployedLabel": "Explore the data",
     "caseStudyURL": "https://github.com/slicedearth/breachgazette/blob/main/docs/methodology.md",
     "caseStudyLabel": "Methodology",
-    "description": "A public-data reference for official breach notices, reporting statistics and regulatory actions, with source context kept visible.",
-    "highlights": [
-      "Search and export notification records without treating reports, aggregate figures or legal actions as equivalent."
-    ],
-    "tags": ["Python", "Astro", "Data pipelines"]
+    "description": "Search official breach notices and trace them to their sources. Reporting statistics and regulatory actions stay distinct from individual notices.",
+    "tags": ["Python", "Astro"]
   },
   {
     "id": "control-current",
     "order": 4,
     "title": "ControlCurrent",
-    "eyebrow": "Browser support and security",
+    "eyebrow": "Browser compatibility",
     "image": "controlCurrent.webp",
     "image_alt": "ControlCurrent homepage comparing Permissions Policy support across desktop and mobile browsers",
     "githubURL": "https://github.com/slicedearth/controlcurrent",
@@ -69,17 +60,14 @@
     "deployedLabel": "Open the tool",
     "caseStudyURL": "https://github.com/slicedearth/controlcurrent/blob/main/docs/engineering-case-study.md",
     "caseStudyLabel": "Case study",
-    "description": "Helps web teams compare browser security support, plan minimum versions and review supplied website evidence.",
-    "highlights": [
-      "The web app reviews evidence locally; it does not scan websites or upload supplied files."
-    ],
-    "tags": ["Astro", "TypeScript", "Web security"]
+    "description": "Compare browser support for web security controls and review supplied evidence locally, without scanning sites or uploading files.",
+    "tags": ["Astro", "TypeScript"]
   },
   {
     "id": "contract-delta-au",
     "order": 5,
     "title": "ContractDelta AU",
-    "eyebrow": "Government contract changes",
+    "eyebrow": "Public procurement",
     "image": "contractDelta.webp",
     "image_alt": "ContractDelta AU homepage with contract-change totals and links to the published change feed",
     "githubURL": "https://github.com/slicedearth/contract-delta-au",
@@ -87,11 +75,8 @@
     "deployedLabel": "Explore changes",
     "caseStudyURL": "https://github.com/slicedearth/contract-delta-au/blob/main/docs/methodology.md",
     "caseStudyLabel": "Methodology",
-    "description": "Tracks changes in reported Australian Government contract values, dates and suppliers.",
-    "highlights": [
-      "Before-and-after comparisons link to AusTender records, with timelines and downloadable change data."
-    ],
-    "tags": ["Python", "Astro", "Public data"]
+    "description": "Compare changes to Australian Government contract values, dates and suppliers. Each comparison links back to AusTender.",
+    "tags": ["Python", "Astro"]
   },
   {
     "id": "forty-life",
@@ -103,10 +88,7 @@
     "githubURL": "https://github.com/slicedearth/forty-life",
     "deployedURL": "https://forty-life.netlify.app/",
     "deployedLabel": "Use the app",
-    "description": "A touch-friendly Magic: The Gathering life counter for 2-6 players sharing one device.",
-    "highlights": [
-      "Tracks commander damage and poison, with undo, saved games and offline play after the first load."
-    ],
-    "tags": ["Svelte", "TypeScript", "PWA"]
+    "description": "A shared-screen life counter for two to six players, with commander damage, poison, undo and offline play after the first load.",
+    "tags": ["Svelte", "TypeScript"]
   }
 ]

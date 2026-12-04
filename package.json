@@ -15,7 +15,7 @@
     "check": "astro check && node node_modules/typescript7/bin/tsc --noEmit --checkers 1",
     "format": "prettier --write .prettierrc package.json \"src/**/*.{astro,js,ts,json,css}\" \"public/**/*.js\" \"scripts/**/*.ts\" \"tests/**/*.ts\" \"*.{mjs,ts,md}\" \".github/**/*.{yml,yaml,md}\"",
     "format:check": "prettier --check .prettierrc package.json \"src/**/*.{astro,js,ts,json,css}\" \"public/**/*.js\" \"scripts/**/*.ts\" \"tests/**/*.ts\" \"*.{mjs,ts,md}\" \".github/**/*.{yml,yaml,md}\"",
-    "brand:assets": "node scripts/generate-earth-textures.ts && node scripts/generate-brand-assets.ts",
+    "brand:assets": "node scripts/generate-earth-illustration.ts && node scripts/generate-brand-assets.ts",
     "budget": "node scripts/check-performance-budget.ts",
     "links:check": "node scripts/check-external-links.ts",
     "security:check": "node scripts/check-csp-build.ts",
@@ -38,7 +38,6 @@
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.1",
     "@types/node": "^24.19.4",
-    "@types/three": "^0.187.0",
     "parse5": "^8.1.1",
     "prettier": "^3.10.1",
     "prettier-plugin-astro": "^1.1.2",
@@ -50,7 +49,6 @@
     "@astrojs/sitemap": "^3.7.6",
     "@lucide/astro": "^1.84.0",
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "^7.4.13",
-    "three": "^0.187.0"
+    "astro": "^7.4.13"
   }
 }
