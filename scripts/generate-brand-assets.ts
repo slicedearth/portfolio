@@ -36,7 +36,7 @@ try {
     header { display: flex; gap: 12px; align-items: center; font-size: 24px; font-weight: 700; }
     header img { width: 42px; height: 42px; }
     .earth { position: absolute; top: 0; right: -24px; width: 534px; }
-    .signature { margin: 91px 0 0; color: #a6c9f6; font: 700 42px Caveat, cursive; }
+    .signature { margin: 91px 0 0; color: #5eead4; font: 700 42px Caveat, cursive; }
     h1 { margin: 8px 0 22px; font-size: 52px; font-weight: 600; line-height: 1.1; }
     p { margin: 0; color: #c4cdd1; font-size: 24px; }
     </style></head><body><main>

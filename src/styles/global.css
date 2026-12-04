@@ -14,8 +14,8 @@
   --color-ink-surface: #20282d;
   --color-line: #c6cece;
   --color-muted: #495860;
-  --color-accent: #234cae;
-  --color-accent-hover: #183781;
+  --color-accent: #116b58;
+  --color-accent-hover: #0c5245;
 }
 
 :root {
@@ -28,8 +28,8 @@
 .ink-band {
   --color-line: #424b50;
   --color-muted: #c4cdd1;
-  --color-accent: #a6c9f6;
-  --color-accent-hover: #c9dfff;
+  --color-accent: #5eead4;
+  --color-accent-hover: #9bf1e2;
   --action-text: #13181b;
   background-color: var(--color-ink);
   color: white;
