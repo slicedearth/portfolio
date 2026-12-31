@@ -58,10 +58,25 @@ body {
   margin-inline: auto;
 }
 
+.site-header[data-scrolled] {
+  box-shadow: 0 1px 0 rgb(255 255 255 / 10%);
+}
+
+@supports (backdrop-filter: blur(12px)) {
+  .site-header[data-scrolled] {
+    background-color: color-mix(in srgb, var(--color-ink) 92%, transparent);
+    backdrop-filter: blur(12px);
+  }
+}
+
 .brand-mark > svg {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.brand-mark rect {
+  fill: none;
 }
 
 .brand-word {
@@ -367,7 +382,24 @@ p {
   }
 }
 
+@keyframes intro {
+  from {
+    opacity: 0.5;
+    transform: translateY(5px);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .hero-shell {
+    animation: intro 280ms ease-out;
+  }
+
+  .site-header {
+    transition:
+      background-color 160ms ease-out,
+      box-shadow 160ms ease-out;
+  }
+
   .brand-mark .brand-layer,
   .brand-word-part {
     transition: transform 180ms ease-out;

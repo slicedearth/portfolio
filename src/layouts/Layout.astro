@@ -2,7 +2,14 @@
 import "../styles/global.css"
 import Header from "../components/layout/Header.astro"
 import Footer from "../components/layout/Footer.astro"
-import { siteDescription, siteName, siteTitle, siteUrl } from "../site"
+import {
+  siteDescription,
+  siteName,
+  siteTagline,
+  siteTitle,
+  siteUrl,
+  socialImageUrl,
+} from "../site"
 
 interface Props {
   title: string
@@ -19,6 +26,7 @@ const {
 } = Astro.props
 const canonical = `${siteUrl}${pathname ?? Astro.url.pathname}`
 const pageTitle = title === "Home" ? siteTitle : `${title} | ${siteName}`
+const socialImageAlt = `${siteName} logo. ${siteTagline}.`
 const robots = noindex ? "noindex, nofollow" : "index, follow"
 const gaId = import.meta.env.PUBLIC_GA_TRACKING_ID
 ---
@@ -65,22 +73,16 @@ const gaId = import.meta.env.PUBLIC_GA_TRACKING_ID
     <meta property="og:locale" content="en_AU" />
     <meta property="og:site_name" content={siteName} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={`${siteUrl}/og-image.png`} />
+    <meta property="og:image" content={socialImageUrl} />
     <meta property="og:image:type" content="image/png" />
-    <meta
-      property="og:image:alt"
-      content="slicedearth - Aser, web delivery and security tools"
-    />
+    <meta property="og:image:alt" content={socialImageAlt} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={`${siteUrl}/og-image.png`} />
-    <meta
-      name="twitter:image:alt"
-      content="slicedearth - Aser, web delivery and security tools"
-    />
+    <meta name="twitter:image" content={socialImageUrl} />
+    <meta name="twitter:image:alt" content={socialImageAlt} />
     {gaId && (
       <>
         <meta name="google-analytics-id" content={gaId} />
@@ -104,7 +106,7 @@ const gaId = import.meta.env.PUBLIC_GA_TRACKING_ID
         <slot />
       </main>
       <Footer />
-      <script is:inline defer src="/mobile-nav.js"></script>
+      <script is:inline defer src="/navigation.js"></script>
     </div>
   </body>
 </html>

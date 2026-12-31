@@ -2,9 +2,9 @@
 
 [![MIT Licence](https://img.shields.io/badge/Licence-MIT-blue.svg)](LICENSE.md)
 
-The source for [www.slicedearth.dev](https://www.slicedearth.dev), Aser's
-portfolio of web delivery and security tools. The projects explore cybersecurity,
-domain investigations and public data.
+The source for [www.slicedearth.dev](https://www.slicedearth.dev), a portfolio
+of web projects exploring cybersecurity, threat detection and public data.
+Projects include WHOISleuth for domain investigations and ZoneSkein for DNS analysis.
 
 ## Built with
 

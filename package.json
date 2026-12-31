@@ -2,7 +2,7 @@
   "name": "portfolio",
   "type": "module",
   "private": true,
-  "description": "slicedearth portfolio of web delivery and security tools",
+  "description": "slicedearth portfolio of web projects, cybersecurity and public data tools",
   "version": "1.0.0",
   "license": "MIT",
   "engines": {

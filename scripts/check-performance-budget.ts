@@ -67,7 +67,7 @@ const initialScriptPaths = new Set(
     .map(source => normalize(join("dist", source.split("?")[0]))),
 )
 
-for (const publicEntry of ["dist/analytics.js", "dist/mobile-nav.js"]) {
+for (const publicEntry of ["dist/analytics.js", "dist/navigation.js"]) {
   if (files.some(file => file.path === publicEntry)) {
     initialScriptPaths.add(publicEntry)
   }

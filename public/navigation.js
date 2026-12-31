@@ -1,3 +1,10 @@
+const header = document.querySelector(".site-header")
+const updateHeader = () =>
+  header?.toggleAttribute("data-scrolled", window.scrollY > 0)
+
+updateHeader()
+window.addEventListener("scroll", updateHeader, { passive: true })
+
 document.querySelectorAll("[data-mobile-nav-link]").forEach(link => {
   link.addEventListener("click", () => {
     link.closest("details")?.removeAttribute("open")

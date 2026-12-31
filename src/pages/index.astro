@@ -4,7 +4,13 @@ import Layout from "../layouts/Layout.astro"
 import Hero from "../components/sections/Hero.astro"
 import Projects from "../components/sections/Projects.astro"
 import About from "../components/sections/About.astro"
-import { siteName, siteTitle, siteUrl } from "../site"
+import {
+  siteDescription,
+  siteName,
+  siteTitle,
+  siteUrl,
+  socialImageUrl,
+} from "../site"
 import { serialiseJsonLd } from "../utils/json-ld"
 
 const projects = (await getCollection("projects")).sort(
@@ -22,6 +28,9 @@ const structuredData = {
       "@id": `${homeUrl}#profile`,
       url: homeUrl,
       name: siteTitle,
+      description: siteDescription,
+      inLanguage: "en-AU",
+      image: socialImageUrl,
       mainEntity: { "@id": personId },
       hasPart: { "@id": projectListId },
     },
