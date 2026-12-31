@@ -1,4 +1,4 @@
-name: Dependabot patch updates
+name: Dependabot auto-merge
 
 on:
   workflow_run:
@@ -8,22 +8,30 @@ on:
   # Netlify or CodeQL may finish after CI.
   schedule:
     - cron: "37 20 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: List eligible updates without merging
+        type: boolean
+        default: true
 
 permissions: {}
 
-concurrency: dependabot-patch-merge
+concurrency:
+  group: dependabot-auto-merge
+  cancel-in-progress: false
 
 jobs:
   merge:
     if: >-
       github.repository == 'slicedearth/portfolio' &&
       github.ref == 'refs/heads/master' &&
-      (github.event_name == 'schedule' ||
+      (github.event_name != 'workflow_run' ||
         (github.event.workflow_run.event == 'pull_request' &&
          github.event.workflow_run.conclusion == 'success' &&
          github.event.workflow_run.actor.login == 'dependabot[bot]' &&
          github.event.workflow_run.head_repository.full_name == github.repository))
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       checks: read
@@ -31,30 +39,58 @@ jobs:
       pull-requests: read
       statuses: read
     steps:
-      - name: Verify and merge a Dependabot patch
+      - name: Merge verified Dependabot updates
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          CI_HEAD: ${{ github.event.workflow_run.head_sha }}
-        shell: node {0}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        shell: bash
         run: |
-          // Never check out PR code, install packages or run PR scripts with this token.
-          const { execFileSync } = require("node:child_process")
-          const { isDeepStrictEqual } = require("node:util")
-          const repo = process.env.GH_REPO
-          const gh = (...args) => JSON.parse(execFileSync("gh", args, { encoding: "utf8" }))
-          const api = (path, ...args) => gh("api", `repos/${repo}/${path}`, ...args)
-          const file = (name, sha) =>
-            api(`contents/${name}?ref=${sha}`, "-H", "Accept: application/vnd.github.raw+json")
+          set -euo pipefail
+          candidates=$(gh pr list --base master --author app/dependabot --limit 100 \
+            --json number,headRefOid,isCrossRepository,isDraft,reviewDecision,mergeStateStatus \
+            --jq '.[] | select(.isCrossRepository == false and .isDraft == false and
+              .mergeStateStatus == "CLEAN" and .reviewDecision != "CHANGES_REQUESTED") |
+              [.number, .headRefOid] | @tsv')
 
-          function patch(from, to) {
-            const version = /^((?:npm:[@\w./-]+@)?[~^]?\d+\.\d+\.)(\d+)$/
-            const a = version.exec(from)
-            const b = version.exec(to)
-            return a && b && a[1] === b[1] && Number(b[2]) > Number(a[2])
+          while read -r number sha; do
+            [[ -n "$number" ]] || continue
+            pr="repos/$GH_REPO/pulls/$number"
+            commit="repos/$GH_REPO/commits/$sha"
+
+            # Inspect metadata only. Never check out or install a PR in this job.
+            change=$(gh api "$commit")
+            jq -e '
+              .author.login == "dependabot[bot]" and .committer.login == "web-flow" and
+              .commit.verification.verified == true and (.parents | length) == 1 and
+              any(.files[]; .filename == "package-lock.json") and
+              all(.files[]; .status == "modified" and
+                (.filename == "package.json" or .filename == "package-lock.json"))' \
+              <<< "$change" >/dev/null || continue
+            base=$(jq -r '.parents[0].sha' <<< "$change")
+            files=$(jq '.files | length' <<< "$change")
+
+            # Use the runner's npm copy of semver, never code from the proposed update.
+            issue=$(node - "$(command -v npm)" "$base" "$sha" "$files" <<'NODE'
+          const { execFileSync } = require("node:child_process")
+          const { realpathSync } = require("node:fs")
+          const { createRequire } = require("node:module")
+          const { isDeepStrictEqual } = require("node:util")
+          const [npm, base, head, files] = process.argv.slice(2)
+          const semver = createRequire(realpathSync(npm))("semver")
+          const file = (name, ref) => JSON.parse(execFileSync("gh", [
+            "api", `repos/${process.env.GH_REPO}/contents/${name}?ref=${ref}`,
+            "-H", "Accept: application/vnd.github.raw+json",
+          ], { encoding: "utf8" }))
+
+          function compatible(from, to) {
+            const stable = v => /^\d+\.\d+\.\d+$/.test(v) && semver.valid(v)
+            if (!stable(from) || !stable(to) || !semver.gt(to, from)) return false
+            const change = semver.diff(from, to)
+            return change === "patch" || (change === "minor" && semver.major(from) > 0)
           }
 
-          function packageIssue(base, head, manifestChanged) {
+          function reviewReason() {
             const before = file("package-lock.json", base).packages
             const after = file("package-lock.json", head).packages
             const paths = Object.keys(before)
@@ -64,83 +100,76 @@ jobs:
               if (!Object.hasOwn(after, path) || before[path].name !== after[path].name)
                 return "package replaced or moved"
               if (before[path].version === after[path].version) continue
-              if (!path || !patch(before[path].version, after[path].version))
-                return "non-patch version change in lockfile"
+              if (!path || !compatible(before[path].version, after[path].version))
+                return "incompatible version change in lockfile"
               updated = true
             }
-            if (!updated) return "no patch update found"
-            if (!manifestChanged) return
+            if (!updated) return "no version update found"
 
-            // Allow only patch bumps with unchanged range prefixes in the manifest.
             const expected = file("package.json", base)
-            const actual = file("package.json", head)
+            const actual = files === "2" ? file("package.json", head) : expected
             for (const group of ["dependencies", "devDependencies"]) {
-              for (const [name, version] of Object.entries(expected[group] ?? {})) {
+              for (const [name, spec] of Object.entries(expected[group] ?? {})) {
+                const path = "node_modules/" + name
                 const next = actual[group]?.[name]
-                if (patch(version, next)) expected[group][name] = next
+                if (spec === next && before[path]?.version === after[path]?.version) continue
+                const range = spec.replace(/^npm:.+@/, "")
+                if (!after[path] || !semver.satisfies(after[path].version, range))
+                  return "outside the original dependency range"
+                if (spec === next) continue
+                const pattern = /^((?:npm:.+@)?[~^]?)(\d+\.\d+\.\d+)$/
+                const a = pattern.exec(spec)
+                const b = pattern.exec(next)
+                if (!a || !b || a[1] !== b[1] || !compatible(a[2], b[2]) ||
+                    !semver.satisfies(b[2], range) || !semver.satisfies(after[path].version, next.replace(/^npm:.+@/, "")))
+                  return "incompatible manifest change"
+                expected[group][name] = next
               }
             }
             if (!isDeepStrictEqual(expected, actual)) return "other changes in package.json"
           }
-
-          function checkIssue(commit) {
-            const { check_runs: runs, total_count } = api(`${commit}/check-runs?per_page=100`)
-            if (runs.length !== total_count) return "incomplete check results"
-            const passed = (app, name) => runs.some(run =>
-              run.app?.slug === app && run.name === name && run.conclusion === "success")
-            if (!passed("github-actions", "Build and verify")) return "no successful build"
-            if (!passed("github-advanced-security", "CodeQL")) return "no successful CodeQL analysis"
-            if (!runs.every(run => run.status === "completed" && (
-              run.conclusion === "success" ||
-              (run.app?.slug === "netlify" && run.name === "Pages changed - slicedearth" &&
-               run.conclusion === "neutral")
-            ))) return "another check is pending or unsuccessful"
-
-            // Commit statuses are newest first. Each context can have an earlier pending entry.
-            const statuses = api(`${commit}/statuses?per_page=100`)
-            if (statuses.length >= 100) return "incomplete commit status results"
-            const latest = new Map(statuses.reverse().map(s => [s.context, s]))
-            const preview = latest.get("netlify/slicedearth/deploy-preview")
-            if (preview?.creator?.login !== "netlify[bot]" || preview.state !== "success")
-              return "no successful Netlify deploy preview"
-            if (![...latest.values()].every(s => s.state === "success"))
-              return "another commit status is pending or unsuccessful"
-          }
-
-          const candidates = gh("pr", "list", "--base", "master", "--author", "app/dependabot",
-            "--json", "number,headRefOid,mergeStateStatus,reviewDecision,isDraft,isCrossRepository")
-          for (const pr of candidates) {
-            const sha = pr.headRefOid
-            if (process.env.CI_HEAD && sha !== process.env.CI_HEAD) continue
-            if (pr.isDraft || pr.isCrossRepository || pr.mergeStateStatus !== "CLEAN" ||
-                pr.reviewDecision === "CHANGES_REQUESTED") continue
-
-            const commit = `commits/${sha}`
-            const change = api(commit)
-            if (change.author?.login !== "dependabot[bot]" || change.committer?.login !== "web-flow" ||
-                !change.commit.verification.verified || change.parents.length !== 1 ||
-                !change.files.some(f => f.filename === "package-lock.json") ||
-                !change.files.every(f => f.status === "modified" &&
-                  ["package.json", "package-lock.json"].includes(f.filename))) continue
-
-            const base = change.parents[0].sha
-            const issue = packageIssue(base, sha, change.files.length === 2) || checkIssue(commit)
-            if (issue) {
-              console.log(`#${pr.number}: ${issue}`)
+          console.log(reviewReason() ?? "")
+          NODE
+            )
+            if [[ -n "$issue" ]]; then
+              echo "#$number: $issue"
               continue
-            }
+            fi
 
-            const path = `pulls/${pr.number}`
-            const current = api(path)
-            if (current.state !== "open" || current.draft || current.mergeable_state !== "clean" ||
-                current.user.login !== "dependabot[bot]" || current.head.repo?.full_name !== repo ||
-                !current.head.ref.startsWith("dependabot/npm_and_yarn/") || current.head.sha !== sha ||
-                current.base.ref !== "master" || current.base.sha !== base || current.commits !== 1 ||
-                current.changed_files !== change.files.length ||
-                current.labels.some(label => label.name.toLowerCase() === "do-not-merge")) continue
+            runs=$(gh api "$commit/check-runs?per_page=100")
+            if ! jq -e '
+              def passed($app; $name): any(.check_runs[]; .app.slug == $app and
+                .name == $name and .conclusion == "success");
+              .total_count == (.check_runs | length) and
+              passed("github-actions"; "Build and verify") and
+              passed("github-advanced-security"; "CodeQL") and
+              all(.check_runs[]; .status == "completed" and
+                (.conclusion == "success" or (.app.slug == "netlify" and
+                  .name == "Pages changed - slicedearth" and .conclusion == "neutral")))' \
+              <<< "$runs" >/dev/null; then
+              echo "#$number: CI, CodeQL or another check is pending or unsuccessful"
+              continue
+            fi
 
-            const result = api(`${path}/merge`, "--method", "PUT", "-f", `sha=${sha}`, "-f", "merge_method=squash")
-            if (!result.merged) throw new Error(result.message)
-            console.log(`Merged #${pr.number} at ${sha}`)
-            break
-          }
+            # Commit statuses are newest first. Keep the latest result per context.
+            statuses=$(gh api "$commit/statuses?per_page=100")
+            jq -e '
+              length < 100 and (reduce reverse[] as $s ({}; .[$s.context] = $s) |
+                .["netlify/slicedearth/deploy-preview"].creator.login == "netlify[bot]" and
+                all(.[]; .state == "success"))' \
+              <<< "$statuses" >/dev/null || continue
+
+            current=$(gh api "$pr")
+            jq -e --arg repo "$GH_REPO" --arg sha "$sha" --arg base "$base" --argjson files "$files" '
+              .state == "open" and .draft == false and .mergeable_state == "clean" and
+              .base.ref == "master" and .base.sha == $base and .head.repo.full_name == $repo and
+              .head.sha == $sha and (.head.ref | startswith("dependabot/npm_and_yarn/")) and
+              .user.login == "dependabot[bot]" and .commits == 1 and .changed_files == $files and
+              all(.labels[]; (.name | ascii_downcase) != "do-not-merge")' <<< "$current" >/dev/null || continue
+
+            echo "Eligible Dependabot update: #$number ($sha)"
+            if [[ "$DRY_RUN" == false ]]; then
+              gh api --method PUT "$pr/merge" -f sha="$sha" -f merge_method=merge | jq -e '.merged == true'
+              break
+            fi
+          done <<< "$candidates"
