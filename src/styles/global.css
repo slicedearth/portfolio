@@ -197,9 +197,17 @@ p {
   outline-offset: -1px;
 }
 
-.project-link h3 {
+.project-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.125rem 0.75rem;
   margin-top: 1.125rem;
-  font-size: 1.5rem;
+}
+
+.project-link h3 {
+  font-size: 1.1875rem;
   font-weight: 600;
   line-height: 1.25;
 }
@@ -254,6 +262,10 @@ p {
 @container (min-width: 23rem) {
   .hero-title {
     font-size: 3.25rem;
+  }
+
+  .project-link h3 {
+    font-size: 1.5rem;
   }
 }
 
@@ -318,7 +330,7 @@ p {
     line-height: 1.55;
   }
 
-  .project-link h3 {
+  .project-heading {
     margin-top: 1.5rem;
   }
 

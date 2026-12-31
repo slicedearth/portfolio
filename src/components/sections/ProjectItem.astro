@@ -48,7 +48,12 @@ const {
         class="block h-auto w-full"
       />
     </figure>
-    <h3>{title}</h3>
+    <div class="project-heading">
+      <h3>{title}</h3>{" "}
+      <span class="text-sm font-medium text-accent sm:text-[0.9375rem]">
+        {deployedLabel}
+      </span>
+    </div>
   </a>
   <p>{description}</p>
   <div class="project-references">
