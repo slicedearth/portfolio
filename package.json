@@ -36,19 +36,19 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.65.1",
-    "@types/node": "^24.19.4",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
     "parse5": "^8.1.1",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
     "sharp": "^0.35.6",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "typescript7": "npm:typescript@^7.0.2"
+    "typescript7": "npm:typescript@^7.1.2"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.6",
-    "@lucide/astro": "^1.84.0",
+    "@astrojs/sitemap": "^3.7.8",
+    "@lucide/astro": "^1.98.0",
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "^7.4.13"
+    "astro": "^7.5.8"
   }
 }
