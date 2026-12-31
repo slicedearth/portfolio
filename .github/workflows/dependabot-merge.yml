@@ -2,10 +2,10 @@ name: Dependabot auto-merge
 
 on:
   workflow_run:
-    workflows: [CI]
+    workflows: [CI, CodeQL]
     types: [completed]
     branches: ["dependabot/npm_and_yarn/**"]
-  # Netlify or CodeQL may finish after CI.
+  # Recheck PRs whose external results arrived after the workflows finished.
   schedule:
     - cron: "37 20 * * *"
   workflow_dispatch:
@@ -142,6 +142,8 @@ jobs:
                 .name == $name and .conclusion == "success");
               .total_count == (.check_runs | length) and
               passed("github-actions"; "Build and verify") and
+              passed("github-actions"; "Analyse (actions)") and
+              passed("github-actions"; "Analyse (javascript-typescript)") and
               passed("github-advanced-security"; "CodeQL") and
               all(.check_runs[]; .status == "completed" and
                 (.conclusion == "success" or (.app.slug == "netlify" and
