@@ -41,116 +41,31 @@ test("homepage presents the portfolio without accessibility violations", async (
   expect(results.violations).toEqual([])
 })
 
-test("hero selects an appropriate presentation for each viewport", async ({
+test("the first project is visible on arrival and the skip link reaches the introduction", async ({
   page,
-}, testInfo) => {
-  test.setTimeout(testInfo.project.name === "desktop" ? 60_000 : 30_000)
-  const requestedAssets: string[] = []
-  page.on("request", request => requestedAssets.push(request.url()))
-  await page.addInitScript(() => {
-    const states: string[] = []
-    Object.defineProperty(window, "__earthMotionStates", { value: states })
-
-    document.addEventListener("DOMContentLoaded", () => {
-      const earth = document.querySelector<HTMLElement>("[data-sliced-earth]")
-      if (!earth) return
-
-      const recordState = () => {
-        const state = earth.dataset.earthMotion
-        if (state && states.at(-1) !== state) states.push(state)
-      }
-      recordState()
-      new MutationObserver(recordState).observe(earth, {
-        attributeFilter: ["data-earth-motion"],
-      })
-    })
-  })
-
+}) => {
   await page.goto("/")
+  const firstImage = page.locator("[data-project-image]").first()
+  await expect(firstImage).toBeInViewport()
+  await expect(firstImage).toHaveAttribute("loading", "eager")
+  await expect(firstImage).toHaveAttribute("fetchpriority", "high")
+  await firstImage.evaluate(image => (image as HTMLImageElement).decode())
 
-  const earth = page.locator("[data-sliced-earth]")
-  const canvas = earth.locator("[data-earth-canvas]")
-  const terrain = page.locator("[data-hero-image]")
+  await page.keyboard.press("Tab")
+  const skipLink = page.getByRole("link", { name: "Skip to content" })
+  await expect(skipLink).toBeFocused()
+  await expect(skipLink).toBeInViewport()
+  await page.keyboard.press("Enter")
+  await expect(page.getByRole("main")).toBeFocused()
+  await page.keyboard.press("Tab")
+  await expect(page.getByRole("link", { name: /GitHub profile/ })).toBeFocused()
 
-  expect(requestedAssets.some(asset => asset.endsWith(".webm"))).toBe(false)
-  expect(
-    requestedAssets.some(asset => asset.includes("hero-slicedearth")),
-  ).toBe(true)
-  await expect(terrain).toHaveAttribute("loading", "eager")
-  await expect(terrain).toHaveAttribute("fetchpriority", "high")
-
-  if (testInfo.project.name === "desktop") {
-    await expect(earth).toHaveAttribute("data-earth-ready", "true", {
-      timeout: 10_000,
-    })
-    await expect(earth).toHaveAttribute("data-earth-handoff", "complete", {
-      timeout: 3_000,
-    })
-    await expect(earth).toHaveAttribute("data-earth-motion", "running", {
-      timeout: 3_000,
-    })
-    await expect(canvas).toHaveCSS("opacity", "1")
-    await expect(canvas).toHaveCSS("transition-duration", "0s")
-    await expect(terrain).toHaveCSS("opacity", "0")
-    await expect(terrain).toHaveCSS("transition-duration", "0s")
-
-    const motionStates = await page.evaluate(
-      () =>
-        (
-          window as typeof window & {
-            __earthMotionStates?: string[]
-          }
-        ).__earthMotionStates ?? [],
-    )
-    expect(motionStates).toContain("paused")
-    expect(motionStates.indexOf("paused")).toBeLessThan(
-      motionStates.indexOf("running"),
-    )
-
-    const dimensions = await canvas.evaluate(element => {
-      const canvasElement = element as HTMLCanvasElement
-      return {
-        backingHeight: canvasElement.height,
-        backingWidth: canvasElement.width,
-        cssHeight: canvasElement.clientHeight,
-        cssWidth: canvasElement.clientWidth,
-      }
-    })
-    expect(dimensions.backingWidth).toBeGreaterThanOrEqual(
-      dimensions.cssWidth * 0.74,
-    )
-    expect(dimensions.backingHeight).toBeGreaterThanOrEqual(
-      dimensions.cssHeight * 0.74,
-    )
-    expect(dimensions.backingWidth).toBeLessThanOrEqual(
-      dimensions.cssWidth * 1.51,
-    )
-    expect(dimensions.backingHeight).toBeLessThanOrEqual(
-      dimensions.cssHeight * 1.51,
-    )
-  } else {
-    await terrain.evaluate(async element => {
-      if (!(element instanceof HTMLImageElement)) {
-        throw new Error("Hero poster is not an image element")
-      }
-      if (!element.complete || element.naturalWidth === 0)
-        await element.decode()
-    })
-    expect(
-      await terrain.evaluate(image =>
-        image instanceof HTMLImageElement ? image.naturalWidth : 0,
-      ),
-    ).toBeGreaterThan(0)
-    await page.waitForTimeout(1_200)
-    await expect(earth).not.toHaveAttribute("data-earth-ready", "true")
-    await expect(earth).not.toHaveAttribute("data-earth-motion", "running")
-    await expect(canvas).toHaveCSS("opacity", "0")
-    await expect(page.locator("[data-earth-toggle]")).toBeHidden()
-    expect(
-      requestedAssets.some(asset => /sliced-earth-scene|three/i.test(asset)),
-    ).toBe(false)
-    expect((await terrain.screenshot()).length).toBeGreaterThan(5_000)
-  }
+  const nav = page.getByRole("navigation", { name: "Primary" })
+  const toggle = nav.locator("summary")
+  if (await toggle.isVisible()) await toggle.click()
+  await nav.getByRole("link", { name: "Projects" }).click()
+  await expect(page).toHaveURL(/#projects$/)
+  await expect(page.locator("#projects h2")).toBeInViewport()
 })
 
 test("large desktop layouts keep the page in proportion", async ({
@@ -163,6 +78,7 @@ test("large desktop layouts keep the page in proportion", async ({
 
   await page.emulateMedia({ reducedMotion: "reduce" })
 
+  const frameWidths = []
   for (const viewport of [
     { width: 2560, height: 1440 },
     { width: 3840, height: 2160 },
@@ -174,10 +90,11 @@ test("large desktop layouts keep the page in proportion", async ({
       const frame = document.querySelector<HTMLElement>(".site-frame")
       const hero = document.querySelector<HTMLElement>(".hero-shell")
       const projects = document.querySelector<HTMLElement>("#projects")
-      const poster = document.querySelector<HTMLElement>("[data-hero-image]")
-      const canvas = document.querySelector<HTMLElement>("[data-earth-canvas]")
+      const preview = document.querySelector<HTMLElement>(
+        "[data-project-image]",
+      )
 
-      if (!frame || !hero || !projects || !poster || !canvas) {
+      if (!frame || !hero || !projects || !preview) {
         throw new Error("Large-screen layout elements are missing")
       }
 
@@ -187,37 +104,21 @@ test("large desktop layouts keep the page in proportion", async ({
         frame: frame.getBoundingClientRect().toJSON(),
         hero: hero.getBoundingClientRect().toJSON(),
         projects: projects.getBoundingClientRect().toJSON(),
-        poster: poster.getBoundingClientRect().toJSON(),
-        canvas: canvas.getBoundingClientRect().toJSON(),
+        preview: preview.getBoundingClientRect().toJSON(),
       }
     })
 
     expect(layout.contentWidth).toBeLessThanOrEqual(layout.viewportWidth)
-    expect(layout.frame.width).toBeGreaterThanOrEqual(viewport.width * 0.65)
-    expect(layout.frame.width).toBeLessThanOrEqual(viewport.width * 0.76)
+    frameWidths.push(layout.frame.width)
     expect(layout.frame.left).toBeCloseTo(
       viewport.width - layout.frame.right,
       0,
     )
     expect(layout.hero.height).toBeLessThanOrEqual(viewport.height * 0.75)
     expect(layout.projects.top).toBeLessThan(viewport.height)
-    expect(layout.poster).toEqual(layout.canvas)
+    expect(layout.preview.bottom).toBeLessThan(viewport.height)
   }
-})
-
-test("featured project uses a static project image", async ({ page }) => {
-  await page.route(/sliced-earth-scene/, route => route.abort())
-  await page.goto("/#projects")
-
-  await expect(page.locator("html")).toHaveAttribute(
-    "data-reveal-motion",
-    "ready",
-  )
-  const featuredProject = page
-    .locator("[data-project-card]")
-    .filter({ has: page.getByRole("heading", { name: "WHOISleuth" }) })
-  await expect(featuredProject.locator("video")).toHaveCount(0)
-  await expect(featuredProject).toHaveAttribute("data-reveal-state", "visible")
+  expect(frameWidths[0]).toBeCloseTo(frameWidths[1], 0)
 })
 
 test("project screenshots remain fully visible across major viewports", async ({
@@ -235,6 +136,9 @@ test("project screenshots remain fully visible across major viewports", async ({
     { width: 390, height: 844 },
     { width: 639, height: 900 },
     { width: 640, height: 900 },
+    { width: 703, height: 1024 },
+    { width: 704, height: 1024 },
+    { width: 767, height: 1024 },
     { width: 768, height: 1024 },
     { width: 820, height: 1180 },
     { width: 1023, height: 900 },
@@ -287,32 +191,39 @@ test("project screenshots remain fully visible across major viewports", async ({
     }
 
     const imageStates = await projectImages.evaluateAll(images =>
-      images.map(image => {
-        const element = image as HTMLImageElement
-        const bounds = element.getBoundingClientRect()
-        const frameBounds = element.closest("figure")!.getBoundingClientRect()
-        const card = element.closest<HTMLElement>("[data-project-card]")!
-        const mediaBounds = element.closest("a")!.getBoundingClientRect()
-        const contentBounds = card
-          .querySelector("h3")!
-          .parentElement!.getBoundingClientRect()
+      Promise.all(
+        images.map(async image => {
+          const element = image as HTMLImageElement
+          // Measure the selected file without srcset's density-adjusted rounding.
+          const asset = new Image()
+          asset.src = element.currentSrc
+          await asset.decode()
+          const bounds = element.getBoundingClientRect()
+          const frameBounds = element.closest("figure")!.getBoundingClientRect()
+          const card = element.closest<HTMLElement>("[data-project-card]")!
+          const mediaBounds = element.closest("a")!.getBoundingClientRect()
+          const contentBounds = card
+            .querySelector("h3")!
+            .getBoundingClientRect()
 
-        return {
-          complete: element.complete,
-          naturalHeight: element.naturalHeight,
-          naturalWidth: element.naturalWidth,
-          bounds: bounds.toJSON(),
-          frameBounds: frameBounds.toJSON(),
-          variant: card.dataset.projectVariant,
-          mediaBounds: mediaBounds.toJSON(),
-          contentBounds: contentBounds.toJSON(),
-        }
-      }),
+          return {
+            complete: element.complete,
+            naturalHeight: asset.naturalHeight,
+            naturalWidth: asset.naturalWidth,
+            bounds: bounds.toJSON(),
+            frameBounds: frameBounds.toJSON(),
+            mediaBounds: mediaBounds.toJSON(),
+            contentBounds: contentBounds.toJSON(),
+          }
+        }),
+      ),
     )
 
     for (const image of imageStates) {
       expect(image.complete).toBe(true)
-      expect(image.naturalWidth).toBeGreaterThan(0)
+      expect(image.naturalWidth).toBeGreaterThanOrEqual(
+        Math.floor(image.bounds.width),
+      )
       expect(image.naturalHeight).toBeGreaterThan(0)
       // Responsive image candidates may round their intrinsic height by a pixel.
       const naturalHeight =
@@ -326,11 +237,9 @@ test("project screenshots remain fully visible across major viewports", async ({
         expect(image.bounds.right).toBeLessThanOrEqual(frame.right + 1)
         expect(image.bounds.bottom).toBeLessThanOrEqual(frame.bottom + 1)
       }
-      if (image.variant === "compact") {
-        expect(image.mediaBounds.bottom).toBeLessThanOrEqual(
-          image.contentBounds.top + 1,
-        )
-      }
+      expect(image.bounds.bottom).toBeLessThanOrEqual(
+        image.contentBounds.top + 1,
+      )
     }
 
     const pageWidth = await page.evaluate(() => ({
@@ -367,7 +276,7 @@ test("enlarged text keeps content and navigation usable", async ({
         viewport: document.documentElement.clientWidth,
         content: document.documentElement.scrollWidth,
         clippedText: Array.from(
-          document.querySelectorAll("h1, h2, h3, p, a, li"),
+          document.querySelectorAll("h1, h2, h3, p, a, dt, dd"),
         )
           .filter(
             element =>
@@ -425,9 +334,11 @@ test("portfolio content remains visible without JavaScript", async ({
     const page = await context.newPage()
     await page.goto(baseURL!)
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
-    for (const section of await page.locator("[data-reveal]").all()) {
-      await expect(section).toHaveCSS("opacity", "1")
-    }
+    await expect(page.locator("[data-project-image]").first()).toBeInViewport()
+    await expect(
+      page.getByRole("heading", { name: "WHOISleuth" }),
+    ).toBeVisible()
+    await expect(page.locator("#about h2")).toBeVisible()
   } finally {
     await context.close()
   }
@@ -438,7 +349,6 @@ test("brand mark interaction reinforces the sliced layers", async ({
 }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "Hover behaviour")
 
-  await page.route(/sliced-earth-scene/, route => route.abort())
   await page.goto("/")
 
   const homeLink = page.getByRole("link", { name: "slicedearth home" })
@@ -447,35 +357,8 @@ test("brand mark interaction reinforces the sliced layers", async ({
   await expect
     .poll(() => topLayer.evaluate(layer => getComputedStyle(layer).transform))
     .not.toBe("none")
-})
-
-test("reduced motion retains the static hero", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop", "Motion preference check")
-
-  const requestedAssets: string[] = []
-  page.on("request", request => requestedAssets.push(request.url()))
   await page.emulateMedia({ reducedMotion: "reduce" })
-  await page.goto("/")
-  const terrain = page.locator("[data-hero-image]")
-  await terrain.evaluate(async element => {
-    if (element instanceof HTMLImageElement) await element.decode()
-  })
-  await page.waitForTimeout(1_200)
-
-  expect(
-    requestedAssets.some(asset => /sliced-earth-scene|three/i.test(asset)),
-  ).toBe(false)
-  await expect(page.locator("[data-sliced-earth]")).not.toHaveAttribute(
-    "data-earth-ready",
-    "true",
-  )
-  await expect(page.locator("[data-earth-canvas]")).toHaveCSS("opacity", "0")
-  expect(
-    await terrain.evaluate(image =>
-      image instanceof HTMLImageElement ? image.naturalWidth : 0,
-    ),
-  ).toBeGreaterThan(0)
-  await expect(page.locator("[data-reveal]").first()).toBeVisible()
+  await expect(topLayer).toHaveCSS("transform", "none")
 })
 
 test("mobile navigation supports keyboard dismissal and link navigation", async ({

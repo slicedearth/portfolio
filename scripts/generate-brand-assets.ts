@@ -1,22 +1,23 @@
-import { readFile } from "node:fs/promises"
+import { readFile, writeFile } from "node:fs/promises"
 import { chromium } from "@playwright/test"
 import sharp from "sharp"
+import { siteName, siteTagline } from "../src/site.ts"
 
 const mark = await readFile("src/assets/brand/slicedearth-mark.svg")
 const font = await readFile(
-  "public/fonts/archivo-latin-variable.woff2",
+  "public/fonts/instrument-sans-latin-variable.woff2",
   "base64",
 )
-const background = await sharp("src/assets/brand/hero-slicedearth.webp")
-  .resize(1200, 630, { fit: "cover", position: "center" })
-  .modulate({ brightness: 0.72 })
-  .png()
-  .toBuffer()
+const editorial = await readFile(
+  "public/fonts/newsreader-latin-500.woff2",
+  "base64",
+)
 
+await writeFile("public/favicon.svg", mark)
 await sharp(mark).resize(32, 32).png().toFile("public/favicon-32.png")
 await sharp(mark).resize(180, 180).png().toFile("public/apple-touch-icon.png")
 
-// Render with the same self-hosted font as the site, rather than SVG font fallbacks.
+// Use the site's self-hosted fonts in the social preview.
 const browser = await chromium.launch()
 try {
   const page = await browser.newPage({
@@ -24,20 +25,15 @@ try {
     deviceScaleFactor: 1,
   })
   await page.setContent(`<!doctype html><html><head><style>
-    @font-face { font-family: Archivo; font-weight: 400 700; src: url(data:font/woff2;base64,${font}) format('woff2'); }
-    * { box-sizing: border-box; }
-    body { margin: 0; width: 1200px; height: 630px; color: white; font-family: Archivo, sans-serif; background: #070a0e url(data:image/png;base64,${background.toString("base64")}) center / cover; }
-    main { position: absolute; inset: 64px; border: 2px solid #53616a; padding: 28px 30px; background: rgb(7 10 14 / 34%); }
-    header { display: flex; gap: 20px; align-items: center; font-size: 42px; font-weight: 700; }
-    img { width: 72px; height: 72px; }
-    h1 { margin: 70px 0 48px; font-size: 70px; font-weight: 700; line-height: 1.2; letter-spacing: 0; }
-    p { display: flex; align-items: center; gap: 20px; margin: 0; color: #c5ced3; font-size: 27px; }
-    p::before { content: ''; width: 56px; height: 4px; background: #5eead4; }
-    </style></head><body><main>
-    <header><img src="data:image/svg+xml;base64,${mark.toString("base64")}" alt=""><span>slicedearth</span></header>
-    <h1>Digital projects &amp;<br>web operations.</h1>
-    <p>Aser / Domains, public data and useful web tools.</p>
-    </main></body></html>`)
+    @font-face { font-family: 'Instrument Sans'; font-weight: 400 700; src: url(data:font/woff2;base64,${font}) format('woff2'); }
+    @font-face { font-family: Newsreader; font-weight: 500; src: url(data:font/woff2;base64,${editorial}) format('woff2'); }
+    body { margin: 0; height: 100vh; display: grid; place-content: center; justify-items: center; background: #101415; color: #f6f5ef; font-family: 'Instrument Sans', sans-serif; }
+    h1 { display: flex; align-items: center; gap: 12px; margin: 0 26px 28px 0; font-size: 120px; line-height: 1; }
+    p { margin: 0; font: 500 46px/1.1 Newsreader, serif; color: #b6bebd; }
+    </style></head><body>
+    <h1><img src="data:image/svg+xml;base64,${mark.toString("base64")}" width="164" height="164" alt="">${siteName}</h1>
+    <p>${siteTagline}</p>
+    </body></html>`)
   await page.evaluate(() => document.fonts.ready)
   await page.screenshot({ path: "public/og-image.png" })
 } finally {

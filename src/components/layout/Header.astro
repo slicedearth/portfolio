@@ -8,9 +8,9 @@ const links = [
 ]
 ---
 
-<header class="fixed inset-x-0 top-0 z-50 border-b border-line/80 bg-bg/90 px-5 backdrop-blur-xl sm:px-8">
+<header class="site-header sticky top-0 z-50 bg-ink">
   <nav
-    class="site-frame flex h-18 items-center justify-between min-[1920px]:h-20"
+    class="site-frame flex min-h-[var(--header-height)] items-center justify-between gap-2"
     aria-label="Primary"
   >
     <a
@@ -21,12 +21,9 @@ const links = [
       <Logo />
     </a>
 
-    <div class="hidden items-center gap-7 sm:flex min-[1920px]:gap-9">
+    <div class="hidden items-center gap-7 sm:flex">
       {links.map(link => (
-        <a
-          href={link.href}
-          class="font-code text-sm text-gray-300 transition-colors hover:text-white min-[1920px]:text-base motion-reduce:transition-none"
-        >
+        <a href={link.href} class="action-text text-muted">
           {link.label}
         </a>
       ))}
@@ -34,7 +31,7 @@ const links = [
 
     <details class="group relative sm:hidden" data-mobile-nav>
       <summary
-        class="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-md border border-line bg-surface text-white transition-colors marker:hidden hover:border-accent motion-reduce:transition-none [&::-webkit-details-marker]:hidden"
+        class="flex size-[44px] cursor-pointer list-none items-center justify-center rounded-sm border border-line text-white transition-colors marker:hidden hover:border-accent motion-reduce:transition-none [&::-webkit-details-marker]:hidden"
         aria-label="Toggle navigation"
       >
         <Menu
@@ -50,11 +47,11 @@ const links = [
           stroke-width={1.8}
         />
       </summary>
-      <div class="absolute top-[calc(100%+0.75rem)] right-0 w-[min(18rem,calc(100vw-2.5rem))] overflow-hidden rounded-md border border-line bg-surface p-2 shadow-2xl shadow-black/35">
+      <div class="absolute top-[calc(100%+0.75rem)] right-0 w-[min(18rem,calc(100vw-2*var(--site-gutter)))] rounded-sm border border-line bg-ink p-2 shadow-lg shadow-black/25">
         {links.map(link => (
           <a
             href={link.href}
-            class="flex min-h-12 items-center border-b border-line/70 px-3 font-code text-gray-200 transition-colors last:border-b-0 hover:bg-surface-hover hover:text-white motion-reduce:transition-none"
+            class="flex min-h-12 items-center border-b border-line px-3 text-muted transition-colors last:border-b-0 hover:bg-ink-surface hover:text-white focus-visible:outline-offset-[-2px] motion-reduce:transition-none"
             data-mobile-nav-link
           >
             {link.label}

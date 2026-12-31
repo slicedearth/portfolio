@@ -2,7 +2,7 @@
   "name": "portfolio",
   "type": "module",
   "private": true,
-  "description": "slicedearth digital projects and web operations portfolio",
+  "description": "slicedearth portfolio of web projects, cybersecurity and public data tools",
   "version": "1.0.0",
   "license": "MIT",
   "engines": {
@@ -12,10 +12,10 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check",
+    "check": "astro check && node node_modules/typescript7/bin/tsc --noEmit --checkers 1",
     "format": "prettier --write .prettierrc package.json \"src/**/*.{astro,js,ts,json,css}\" \"public/**/*.js\" \"scripts/**/*.ts\" \"tests/**/*.ts\" \"*.{mjs,ts,md}\" \".github/**/*.{yml,yaml,md}\"",
     "format:check": "prettier --check .prettierrc package.json \"src/**/*.{astro,js,ts,json,css}\" \"public/**/*.js\" \"scripts/**/*.ts\" \"tests/**/*.ts\" \"*.{mjs,ts,md}\" \".github/**/*.{yml,yaml,md}\"",
-    "brand:assets": "node scripts/generate-earth-textures.ts && node scripts/generate-brand-assets.ts",
+    "brand:assets": "node scripts/generate-brand-assets.ts",
     "budget": "node scripts/check-performance-budget.ts",
     "links:check": "node scripts/check-external-links.ts",
     "security:check": "node scripts/check-csp-build.ts",
@@ -34,22 +34,21 @@
     "url": "https://github.com/slicedearth/portfolio/issues"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
-    "@axe-core/playwright": "^4.14.0",
-    "@playwright/test": "^1.64.1",
-    "@types/node": "^24.19.2",
-    "@types/three": "^0.186.0",
-    "parse5": "^8.0.1",
-    "prettier": "^3.9.10",
-    "prettier-plugin-astro": "^1.1.1",
-    "sharp": "^0.35.5",
-    "typescript": "^6.0.3"
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
+    "parse5": "^8.1.1",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
+    "sharp": "^0.35.6",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript7": "npm:typescript@^7.1.2"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.4",
-    "@lucide/astro": "^1.59.0",
-    "@tailwindcss/vite": "^4.3.3",
-    "astro": "^7.4.0",
-    "three": "^0.186.1"
+    "@astrojs/sitemap": "^3.7.8",
+    "@lucide/astro": "^1.98.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.8"
   }
 }

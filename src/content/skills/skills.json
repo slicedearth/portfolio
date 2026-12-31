@@ -1,37 +1,20 @@
 [
   {
-    "id": "typescript",
+    "id": "web-applications",
     "order": 1,
-    "title": "TypeScript"
+    "title": "Web applications",
+    "technologies": ["TypeScript", "React", "Svelte", "Node.js"]
   },
   {
-    "id": "svelte",
+    "id": "data-publishing",
     "order": 2,
-    "title": "Svelte"
+    "title": "Data & publishing",
+    "technologies": ["Python", "Astro"]
   },
   {
-    "id": "react",
+    "id": "browser-testing",
     "order": 3,
-    "title": "React"
-  },
-  {
-    "id": "python",
-    "order": 4,
-    "title": "Python"
-  },
-  {
-    "id": "nodejs",
-    "order": 5,
-    "title": "Node.js"
-  },
-  {
-    "id": "astro",
-    "order": 6,
-    "title": "Astro"
-  },
-  {
-    "id": "playwright",
-    "order": 7,
-    "title": "Playwright"
+    "title": "Browser testing",
+    "technologies": ["Playwright"]
   }
 ]

@@ -4,23 +4,33 @@ import Layout from "../layouts/Layout.astro"
 import Hero from "../components/sections/Hero.astro"
 import Projects from "../components/sections/Projects.astro"
 import About from "../components/sections/About.astro"
+import {
+  siteDescription,
+  siteName,
+  siteTitle,
+  siteUrl,
+  socialImageUrl,
+} from "../site"
 import { serialiseJsonLd } from "../utils/json-ld"
 
 const projects = (await getCollection("projects")).sort(
   (a, b) => a.data.order - b.data.order,
 )
 
-const siteUrl = "https://www.slicedearth.dev/"
-const personId = `${siteUrl}#aser`
-const projectListId = `${siteUrl}#projects`
+const homeUrl = `${siteUrl}/`
+const personId = `${homeUrl}#aser`
+const projectListId = `${homeUrl}#projects`
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "ProfilePage",
-      "@id": `${siteUrl}#profile`,
-      url: siteUrl,
-      name: "Aser | Digital Projects & Web Operations",
+      "@id": `${homeUrl}#profile`,
+      url: homeUrl,
+      name: siteTitle,
+      description: siteDescription,
+      inLanguage: "en-AU",
+      image: socialImageUrl,
       mainEntity: { "@id": personId },
       hasPart: { "@id": projectListId },
     },
@@ -28,8 +38,8 @@ const structuredData = {
       "@type": "Person",
       "@id": personId,
       name: "Aser",
-      alternateName: "slicedearth",
-      url: siteUrl,
+      alternateName: siteName,
+      url: homeUrl,
       sameAs: ["https://github.com/slicedearth"],
     },
     {
@@ -44,7 +54,7 @@ const structuredData = {
           "@type": "SoftwareApplication",
           name: project.data.title,
           description: project.data.description,
-          url: project.data.deployedURL ?? project.data.githubURL,
+          url: project.data.deployedURL,
           codeRepository: project.data.githubURL,
         },
       })),
@@ -53,17 +63,13 @@ const structuredData = {
 }
 ---
 
-<Layout
-  title="Home"
-  description="Aser's portfolio of digital projects and web operations, with experience in web and ecommerce coordination, domains, DNS, hosting and analytics."
-  pathname={Astro.url.pathname}
->
+<Layout title="Home" pathname={Astro.url.pathname}>
   <script
     is:inline
     type="application/ld+json"
     set:html={serialiseJsonLd(structuredData)}
   />
   <Hero />
-  <Projects />
+  <Projects projects={projects} />
   <About />
 </Layout>

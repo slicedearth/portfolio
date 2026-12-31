@@ -1,182 +1,89 @@
 ---
 import { Image } from "astro:assets"
-import { ArrowUpRight, BookOpen, GitBranch } from "@lucide/astro"
+import type { CollectionEntry } from "astro:content"
+import { BookOpen } from "@lucide/astro"
+import GithubLogo from "../icons/GithubLogo.astro"
 
-interface Props {
-  title: string
-  eyebrow: string
+type Props = CollectionEntry<"projects">["data"] & {
   image: ImageMetadata
-  imageAlt: string
-  description: string
-  highlights: string[]
-  tags: string[]
-  githubURL: string
-  deployedURL?: string
-  deployedLabel?: string
-  caseStudyURL?: string
-  caseStudyLabel?: string
-  variant?: "featured" | "secondary" | "compact"
+  priority: boolean
 }
+
 const {
   title,
-  eyebrow,
   image,
-  imageAlt,
+  image_alt: imageAlt,
   description,
-  highlights,
-  tags,
   githubURL,
   deployedURL,
-  deployedLabel = "Open project",
+  deployedLabel,
   caseStudyURL,
   caseStudyLabel = "Read more",
-  variant = "compact",
+  priority,
 } = Astro.props
-const isFeature = variant !== "compact"
-const primaryLink = deployedURL ?? caseStudyURL ?? githubURL
-const primaryType = deployedURL
-  ? "project_website_link"
-  : caseStudyURL
-    ? "project_case_study_link"
-    : "project_github_link"
 ---
 
-<article
-  data-project-card
-  data-project-variant={variant}
-  data-reveal
-  class:list={[
-    "group min-w-0 overflow-hidden rounded-md border border-line bg-card",
-    isFeature ? "lg:col-span-2 lg:grid lg:items-stretch" : "flex flex-col",
-    variant === "featured" && "lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]",
-    variant === "secondary" && "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]",
-  ]}
->
+<article data-project-card class="project">
   <a
-    href={primaryLink}
+    href={deployedURL}
     rel="noopener noreferrer"
     target="_blank"
-    aria-label={`Open ${title}`}
+    aria-label={`${title}: ${deployedLabel}`}
     aria-describedby="external-window-note"
-    data-analytics-type={primaryType}
+    data-analytics-type="project_website_link"
     data-analytics-item={title}
-    class:list={[
-      "min-w-0 overflow-hidden focus-visible:outline-offset-[-4px]",
-      isFeature
-        ? "flex items-center bg-surface p-3 sm:p-4"
-        : "block shrink-0 border-b border-line bg-bg",
-      variant === "secondary" && "lg:order-2",
-    ]}
+    class="project-link"
   >
-    <figure
-      class:list={[
-        "relative w-full min-h-0",
-        isFeature && "overflow-hidden rounded-sm bg-bg ring-1 ring-line",
-      ]}
-    >
+    <figure>
       <Image
         src={image}
         alt={imageAlt}
-        width={isFeature ? 1600 : 960}
+        width={1440}
         layout="constrained"
-        quality={84}
-        loading="lazy"
+        sizes="(min-width: 96rem) 38.25rem, (min-width: 74rem) 33.75rem, (min-width: 48rem) calc(50vw - 3.25rem), 100vw"
+        quality={86}
+        loading={priority ? "eager" : "lazy"}
+        fetchpriority={priority ? "high" : "auto"}
         data-project-image
-        class="h-auto w-full object-contain"
+        class="block h-auto w-full"
       />
     </figure>
-  </a>
-  <div
-    class:list={[
-      "flex min-w-0 flex-1 flex-col p-5 sm:p-6",
-      isFeature && "lg:justify-center lg:p-8",
-      variant === "featured" && "min-[1920px]:p-10",
-    ]}
-  >
-    <p class="font-code text-xs leading-relaxed text-accent sm:text-sm">
-      {eyebrow}
-    </p>
-    <h3
-      class:list={[
-        "mt-2 font-semibold text-white",
-        isFeature
-          ? "text-2xl sm:text-3xl min-[1920px]:text-4xl"
-          : "text-xl sm:text-2xl",
-      ]}
-    >
-      {title}
-    </h3>
-    <p
-      class:list={[
-        "mt-3 leading-relaxed text-gray-200",
-        isFeature ? "text-base min-[1920px]:text-lg" : "text-sm sm:text-base",
-      ]}
-    >
-      {description}
-    </p>
-    <ul class="mt-4 space-y-2 text-sm leading-relaxed text-muted">
-      {highlights.map(highlight => (
-        <li class="border-l border-accent/40 pl-3">{highlight}</li>
-      ))}
-    </ul>
-    <ul
-      class="mt-4 flex flex-wrap gap-x-4 gap-y-1 font-code text-xs text-muted"
-      aria-label={`${title} technologies and focus areas`}
-    >
-      {tags.map(tag => (
-        <li>{tag}</li>
-      ))}
-    </ul>
-    <div class:list={["pt-5", !isFeature && "mt-auto"]}>
-      {deployedURL && (
-        <a
-          href={deployedURL}
-          rel="noopener noreferrer"
-          target="_blank"
-          aria-label={`${deployedLabel}: ${title}`}
-          aria-describedby="external-window-note"
-          data-analytics-type="project_website_link"
-          data-analytics-item={title}
-          class="inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-bg transition-colors hover:bg-accent-dark motion-reduce:transition-none"
-        >
-          <>
-            <span>{deployedLabel}</span>
-            <ArrowUpRight size={16} aria-hidden="true" />
-          </>
-        </a>
-      )}
-      <div class="mt-2 flex flex-wrap gap-x-5 text-sm text-gray-300">
-        <a
-          href={githubURL}
-          rel="noopener noreferrer"
-          target="_blank"
-          aria-label={`Source code for ${title}`}
-          aria-describedby="external-window-note"
-          data-analytics-type="project_github_link"
-          data-analytics-item={title}
-          class="inline-flex min-h-11 items-center gap-2 underline-offset-4 hover:text-accent hover:underline"
-        >
-          <GitBranch size={15} aria-hidden="true" />
-          <span>Source code</span>
-        </a>
-        {caseStudyURL && (
-          <a
-            href={caseStudyURL}
-            rel="noopener noreferrer"
-            target="_blank"
-            aria-label={`${caseStudyLabel}: ${title}`}
-            aria-describedby="external-window-note"
-            data-analytics-type="project_case_study_link"
-            data-analytics-item={title}
-            class="inline-flex min-h-11 items-center gap-2 underline-offset-4 hover:text-accent hover:underline"
-          >
-            <>
-              <BookOpen size={15} aria-hidden="true" />
-              <span>{caseStudyLabel}</span>
-            </>
-          </a>
-        )}
-      </div>
+    <div class="project-heading">
+      <h3>{title}</h3>{" "}
+      <span class="text-sm font-medium text-accent sm:text-[0.9375rem]">
+        {deployedLabel}
+      </span>
     </div>
+  </a>
+  <p>{description}</p>
+  <div class="project-references">
+    <a
+      href={githubURL}
+      rel="noopener noreferrer"
+      target="_blank"
+      aria-label={`Source code for ${title}`}
+      aria-describedby="external-window-note"
+      data-analytics-type="project_github_link"
+      data-analytics-item={title}
+      class="action-text"
+    >
+      <GithubLogo class="size-4" />
+      Source code
+    </a>
+    {caseStudyURL && (
+      <a
+        href={caseStudyURL}
+        rel="noopener noreferrer"
+        target="_blank"
+        aria-label={`${caseStudyLabel}: ${title}`}
+        aria-describedby="external-window-note"
+        data-analytics-type="project_case_study_link"
+        data-analytics-item={title}
+        class="action-text"
+      >
+        <BookOpen size={15} aria-hidden="true" />
+        {caseStudyLabel}
+      </a>
+    )}
   </div>
 </article>

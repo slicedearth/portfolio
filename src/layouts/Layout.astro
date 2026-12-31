@@ -2,6 +2,14 @@
 import "../styles/global.css"
 import Header from "../components/layout/Header.astro"
 import Footer from "../components/layout/Footer.astro"
+import {
+  siteDescription,
+  siteName,
+  siteTagline,
+  siteTitle,
+  siteUrl,
+  socialImageUrl,
+} from "../site"
 
 interface Props {
   title: string
@@ -10,11 +18,6 @@ interface Props {
   noindex?: boolean
 }
 
-const siteName = "slicedearth"
-const siteDescription =
-  "Aser's portfolio of digital projects and web operations, with experience in web and ecommerce coordination, domains, DNS, hosting and analytics."
-const siteUrl = "https://www.slicedearth.dev"
-
 const {
   title,
   description = siteDescription,
@@ -22,10 +25,8 @@ const {
   noindex = false,
 } = Astro.props
 const canonical = `${siteUrl}${pathname ?? Astro.url.pathname}`
-const pageTitle =
-  title === "Home"
-    ? "Aser | Digital Projects & Web Operations"
-    : `${title} | ${siteName}`
+const pageTitle = title === "Home" ? siteTitle : `${title} | ${siteName}`
+const socialImageAlt = `${siteName} logo. ${siteTagline}.`
 const robots = noindex ? "noindex, nofollow" : "index, follow"
 const gaId = import.meta.env.PUBLIC_GA_TRACKING_ID
 ---
@@ -39,14 +40,23 @@ const gaId = import.meta.env.PUBLIC_GA_TRACKING_ID
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link
       rel="preload"
-      href="/fonts/archivo-latin-variable.woff2"
+      href="/fonts/instrument-sans-latin-variable.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
+    {title === "Home" && (
+      <link
+        rel="preload"
+        href="/fonts/caveat-latin-700.woff2"
+        as="font"
+        type="font/woff2"
+        crossorigin
+      />
+    )}
     <link
       rel="preload"
-      href="/fonts/kalam-latin-700.woff2"
+      href="/fonts/newsreader-latin-500.woff2"
       as="font"
       type="font/woff2"
       crossorigin
@@ -54,7 +64,7 @@ const gaId = import.meta.env.PUBLIC_GA_TRACKING_ID
 
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#070a0e" />
+    <meta name="theme-color" content="#101415" />
     <meta name="robots" content={robots} />
     <link rel="canonical" href={canonical} />
     <meta property="og:title" content={pageTitle} />
@@ -63,22 +73,16 @@ const gaId = import.meta.env.PUBLIC_GA_TRACKING_ID
     <meta property="og:locale" content="en_AU" />
     <meta property="og:site_name" content={siteName} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={`${siteUrl}/og-image.png`} />
+    <meta property="og:image" content={socialImageUrl} />
     <meta property="og:image:type" content="image/png" />
-    <meta
-      property="og:image:alt"
-      content="slicedearth - Aser, digital projects and web operations"
-    />
+    <meta property="og:image:alt" content={socialImageAlt} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={`${siteUrl}/og-image.png`} />
-    <meta
-      name="twitter:image:alt"
-      content="slicedearth - Aser, digital projects and web operations"
-    />
+    <meta name="twitter:image" content={socialImageUrl} />
+    <meta name="twitter:image:alt" content={socialImageAlt} />
     {gaId && (
       <>
         <meta name="google-analytics-id" content={gaId} />
@@ -93,20 +97,16 @@ const gaId = import.meta.env.PUBLIC_GA_TRACKING_ID
     <div class="flex min-h-screen flex-col">
       <a
         href="#main-content"
-        class="fixed top-3 left-3 z-[60] -translate-y-20 rounded-md bg-accent px-4 py-2 font-semibold text-bg transition-transform focus:translate-y-0 motion-reduce:transition-none"
+        class="action-primary fixed top-3 left-3 z-[60] -translate-y-[calc(100%+1rem)] focus:translate-y-0"
       >
         Skip to content
       </a>
       <Header />
-      <main
-        id="main-content"
-        class="flex flex-1 flex-col pt-18 min-[1920px]:pt-20"
-      >
+      <main id="main-content" class="flex flex-1 flex-col" tabindex="-1">
         <slot />
       </main>
       <Footer />
-      <script is:inline defer src="/mobile-nav.js"></script>
-      <script src="../scripts/reveal.ts"></script>
+      <script is:inline defer src="/navigation.js"></script>
     </div>
   </body>
 </html>

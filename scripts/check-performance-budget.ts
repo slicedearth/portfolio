@@ -19,8 +19,6 @@ const limits = {
   html: 90 * 1024,
   image: 550 * 1024,
   initialJavaScript: 70 * 1024,
-  optionalSceneGzip: 140 * 1024,
-  optionalSceneRaw: 560 * 1024,
   socialImage: 900 * 1024,
 }
 
@@ -69,7 +67,7 @@ const initialScriptPaths = new Set(
     .map(source => normalize(join("dist", source.split("?")[0]))),
 )
 
-for (const publicEntry of ["dist/analytics.js", "dist/mobile-nav.js"]) {
+for (const publicEntry of ["dist/analytics.js", "dist/navigation.js"]) {
   if (files.some(file => file.path === publicEntry)) {
     initialScriptPaths.add(publicEntry)
   }
@@ -79,13 +77,8 @@ const javascriptFiles = files.filter(file => extname(file.path) === ".js")
 const initialJavaScript = javascriptFiles.filter(file =>
   initialScriptPaths.has(normalize(file.path)),
 )
-const optionalSceneJavaScript = javascriptFiles.filter(file =>
-  file.path.includes("sliced-earth-scene."),
-)
 const deferredJavaScript = javascriptFiles.filter(
-  file =>
-    !initialScriptPaths.has(normalize(file.path)) &&
-    !optionalSceneJavaScript.includes(file),
+  file => !initialScriptPaths.has(normalize(file.path)),
 )
 const inlineJavaScriptTotal = scriptElements
   .filter(
@@ -111,11 +104,6 @@ const gzipTotal = async (selectedFiles: FileEntry[]) => {
 }
 
 const deferredJavaScriptGzip = await gzipTotal(deferredJavaScript)
-const optionalSceneJavaScriptTotal = optionalSceneJavaScript.reduce(
-  (total, file) => total + file.size,
-  0,
-)
-const optionalSceneJavaScriptGzip = await gzipTotal(optionalSceneJavaScript)
 
 const failures: string[] = []
 const checkTotal = (name: string, total: number, limit: number) => {
@@ -137,16 +125,6 @@ checkTotal(
   "Deferred JavaScript (gzip)",
   deferredJavaScriptGzip,
   limits.deferredGzip,
-)
-checkTotal(
-  "Optional hero scene",
-  optionalSceneJavaScriptTotal,
-  limits.optionalSceneRaw,
-)
-checkTotal(
-  "Optional hero scene (gzip)",
-  optionalSceneJavaScriptGzip,
-  limits.optionalSceneGzip,
 )
 
 const cssTotal = files
@@ -198,8 +176,6 @@ console.log(
     `${Math.ceil(initialJavaScriptTotal / 1024)} KiB initial JS`,
     `${Math.ceil(deferredJavaScriptTotal / 1024)} KiB deferred JS`,
     `${Math.ceil(deferredJavaScriptGzip / 1024)} KiB deferred JS gzip`,
-    `${Math.ceil(optionalSceneJavaScriptTotal / 1024)} KiB optional hero JS`,
-    `${Math.ceil(optionalSceneJavaScriptGzip / 1024)} KiB optional hero JS gzip`,
     `${Math.ceil(cssTotal / 1024)} KiB CSS`,
     `${Math.ceil(fontTotal / 1024)} KiB fonts`,
   ].join(" "),
