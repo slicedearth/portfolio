@@ -1,44 +1,28 @@
 ---
-import { getCollection } from "astro:content"
+import type { CollectionEntry } from "astro:content"
 import ProjectItem from "./ProjectItem.astro"
 
-const projects = (await getCollection("projects")).sort(
-  (a, b) => a.data.order - b.data.order,
-)
-const features = projects.filter(
-  project => project.data.presentation !== "compact",
-)
-const supporting = projects.filter(
-  project => project.data.presentation === "compact",
-)
+interface Props {
+  projects: CollectionEntry<"projects">[]
+}
+
+const { projects } = Astro.props
 const images = import.meta.glob<{ default: ImageMetadata }>(
   "../../assets/images/projects/*.webp",
   { eager: true },
 )
-const imageFor = (filename: string) => {
-  const path = `../../assets/images/projects/${filename}`
+const imageFor = (id: string) => {
+  const path = `../../assets/images/projects/${id}.webp`
   if (!images[path]) throw new Error(`Missing project image: ${path}`)
   return images[path].default
 }
 ---
 
-<section id="projects" class="pt-5 pb-12 sm:pt-9 sm:pb-16">
-  <div class="site-frame">
-    <header class="gallery-heading">
-      <h2 class="section-title">Projects</h2>
-      <p class="max-w-[31rem] leading-relaxed text-muted sm:text-lg">
-        Domain research, public records and tools for everyday use.
-      </p>
-    </header>
-    {[
-      { entries: features, class: "project-features" },
-      { entries: supporting, class: "project-gallery" },
-    ].map(group => (
-      <div class={group.class}>
-        {group.entries.map(project => (
-          <ProjectItem {...project.data} image={imageFor(project.data.image)} />
-        ))}
-      </div>
+<section id="projects" class="site-frame pt-4">
+  <h2 class="section-title">Projects</h2>
+  <div class="project-gallery">
+    {projects.map(({ id, data }, index) => (
+      <ProjectItem {...data} image={imageFor(id)} priority={index === 0} />
     ))}
   </div>
 </section>

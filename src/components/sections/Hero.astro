@@ -1,56 +1,31 @@
 ---
-import { Image } from "astro:assets"
-import { ArrowDown, ArrowUpRight } from "@lucide/astro"
-import slicedEarth from "../../assets/brand/hero-slicedearth.webp"
+import { ArrowUpRight } from "@lucide/astro"
 import GithubLogo from "../icons/GithubLogo.astro"
 ---
 
-<section class="hero-shell ink-band">
-  <div class="site-frame hero-layout">
-    <div class="hero-copy min-w-0">
-      <p class="font-secondary text-[1.875rem] leading-tight font-bold text-accent sm:text-[2.125rem]">
-        Hey, I'm Aser.
-      </p>
-      <h1 class="hero-title mt-2 font-semibold text-white">
-        <span class="block">Web delivery &amp;</span>
-        <span class="block">security tools</span>
-      </h1>
-      <p class="mt-5 max-w-[31rem] text-base leading-relaxed text-muted lg:text-lg">
-        My background is in web and ecommerce delivery. These projects explore
-        cybersecurity and threat detection.
-      </p>
-      <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 sm:mt-7">
-        <a class="action-primary" href="#projects">
-          Explore projects
-          <ArrowDown class="shrink-0" size={16} aria-hidden="true" />
-        </a>
-        <a
-          class="action-text"
-          href="https://github.com/slicedearth"
-          rel="me noopener noreferrer"
-          target="_blank"
-          aria-label="GitHub profile for slicedearth"
-          aria-describedby="external-window-note"
-          data-analytics-type="github_profile_link"
-          data-analytics-item="hero"
-        >
-          <GithubLogo class="h-4 w-4 shrink-0" />
-          GitHub profile
-          <ArrowUpRight class="shrink-0" size={15} aria-hidden="true" />
-        </a>
-      </div>
-    </div>
-    <Image
-      src={slicedEarth}
-      alt=""
-      layout="constrained"
-      widths={[320, 480, 720, 960, 1200, 1440]}
-      sizes="(min-width: 80rem) 32.5rem, (min-width: 44rem) 44vw, 14.5rem"
-      loading="eager"
-      fetchpriority="high"
-      quality={86}
-      class="hero-illustration pointer-events-none block h-auto"
-      data-hero-image
-    />
+<section class="hero-shell site-frame">
+  <h1 class="hero-title">
+    Hey, I&rsquo;m <span>Aser.</span>
+  </h1>
+  <div>
+    <p>
+      I bring experience coordinating web and ecommerce projects, with practical
+      knowledge of domains, DNS, hosting and analytics. I&rsquo;m particularly
+      interested in cybersecurity and threat detection.
+    </p>
+    <a
+      class="action-text mt-2 text-accent"
+      href="https://github.com/slicedearth"
+      rel="me noopener noreferrer"
+      target="_blank"
+      aria-label="GitHub profile for slicedearth"
+      aria-describedby="external-window-note"
+      data-analytics-type="github_profile_link"
+      data-analytics-item="hero"
+    >
+      <GithubLogo class="size-5" />
+      GitHub profile
+      <ArrowUpRight size={16} aria-hidden="true" />
+    </a>
   </div>
 </section>

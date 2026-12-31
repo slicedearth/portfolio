@@ -41,15 +41,15 @@ test("homepage presents the portfolio without accessibility violations", async (
   expect(results.violations).toEqual([])
 })
 
-test("the illustrated cover loads without a renderer", async ({ page }) => {
+test("the first project is visible on arrival and the skip link reaches the introduction", async ({
+  page,
+}) => {
   await page.goto("/")
-  const hero = page.locator(".hero-shell")
-  const illustration = hero.locator("[data-hero-image]")
-  await expect(illustration).toBeVisible()
-  await expect(illustration).toHaveAttribute("loading", "eager")
-  await expect(illustration).toHaveAttribute("fetchpriority", "high")
-  await illustration.evaluate(image => (image as HTMLImageElement).decode())
-  await expect(hero.locator("canvas, video")).toHaveCount(0)
+  const firstImage = page.locator("[data-project-image]").first()
+  await expect(firstImage).toBeInViewport()
+  await expect(firstImage).toHaveAttribute("loading", "eager")
+  await expect(firstImage).toHaveAttribute("fetchpriority", "high")
+  await firstImage.evaluate(image => (image as HTMLImageElement).decode())
 
   await page.keyboard.press("Tab")
   const skipLink = page.getByRole("link", { name: "Skip to content" })
@@ -57,8 +57,13 @@ test("the illustrated cover loads without a renderer", async ({ page }) => {
   await expect(skipLink).toBeInViewport()
   await page.keyboard.press("Enter")
   await expect(page.getByRole("main")).toBeFocused()
+  await page.keyboard.press("Tab")
+  await expect(page.getByRole("link", { name: /GitHub profile/ })).toBeFocused()
 
-  await hero.getByRole("link", { name: "Explore projects" }).click()
+  const nav = page.getByRole("navigation", { name: "Primary" })
+  const toggle = nav.locator("summary")
+  if (await toggle.isVisible()) await toggle.click()
+  await nav.getByRole("link", { name: "Projects" }).click()
   await expect(page).toHaveURL(/#projects$/)
   await expect(page.locator("#projects h2")).toBeInViewport()
 })
@@ -85,9 +90,11 @@ test("large desktop layouts keep the page in proportion", async ({
       const frame = document.querySelector<HTMLElement>(".site-frame")
       const hero = document.querySelector<HTMLElement>(".hero-shell")
       const projects = document.querySelector<HTMLElement>("#projects")
-      const poster = document.querySelector<HTMLElement>("[data-hero-image]")
+      const preview = document.querySelector<HTMLElement>(
+        "[data-project-image]",
+      )
 
-      if (!frame || !hero || !projects || !poster) {
+      if (!frame || !hero || !projects || !preview) {
         throw new Error("Large-screen layout elements are missing")
       }
 
@@ -97,7 +104,7 @@ test("large desktop layouts keep the page in proportion", async ({
         frame: frame.getBoundingClientRect().toJSON(),
         hero: hero.getBoundingClientRect().toJSON(),
         projects: projects.getBoundingClientRect().toJSON(),
-        poster: poster.getBoundingClientRect().toJSON(),
+        preview: preview.getBoundingClientRect().toJSON(),
       }
     })
 
@@ -109,7 +116,7 @@ test("large desktop layouts keep the page in proportion", async ({
     )
     expect(layout.hero.height).toBeLessThanOrEqual(viewport.height * 0.75)
     expect(layout.projects.top).toBeLessThan(viewport.height)
-    expect(layout.poster.bottom).toBeLessThan(layout.hero.bottom)
+    expect(layout.preview.bottom).toBeLessThan(viewport.height)
   }
   expect(frameWidths[0]).toBeCloseTo(frameWidths[1], 0)
 })
@@ -131,6 +138,8 @@ test("project screenshots remain fully visible across major viewports", async ({
     { width: 640, height: 900 },
     { width: 703, height: 1024 },
     { width: 704, height: 1024 },
+    { width: 767, height: 1024 },
+    { width: 768, height: 1024 },
     { width: 820, height: 1180 },
     { width: 1023, height: 900 },
     { width: 1024, height: 900 },
@@ -203,7 +212,6 @@ test("project screenshots remain fully visible across major viewports", async ({
             naturalWidth: asset.naturalWidth,
             bounds: bounds.toJSON(),
             frameBounds: frameBounds.toJSON(),
-            variant: card.dataset.projectVariant,
             mediaBounds: mediaBounds.toJSON(),
             contentBounds: contentBounds.toJSON(),
           }
@@ -229,11 +237,9 @@ test("project screenshots remain fully visible across major viewports", async ({
         expect(image.bounds.right).toBeLessThanOrEqual(frame.right + 1)
         expect(image.bounds.bottom).toBeLessThanOrEqual(frame.bottom + 1)
       }
-      if (image.variant === "compact") {
-        expect(image.mediaBounds.bottom).toBeLessThanOrEqual(
-          image.contentBounds.top + 1,
-        )
-      }
+      expect(image.bounds.bottom).toBeLessThanOrEqual(
+        image.contentBounds.top + 1,
+      )
     }
 
     const pageWidth = await page.evaluate(() => ({
@@ -328,7 +334,7 @@ test("portfolio content remains visible without JavaScript", async ({
     const page = await context.newPage()
     await page.goto(baseURL!)
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
-    await expect(page.locator("[data-hero-image]")).toBeVisible()
+    await expect(page.locator("[data-project-image]").first()).toBeInViewport()
     await expect(
       page.getByRole("heading", { name: "WHOISleuth" }),
     ).toBeVisible()

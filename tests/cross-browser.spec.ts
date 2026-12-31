@@ -17,13 +17,8 @@ test("core portfolio experience works across browser engines", async ({
 
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
   await expect(page.locator("[data-project-card]")).toHaveCount(projects.length)
-  await expect(page.locator("[data-hero-image]")).toBeVisible()
-  await page
-    .locator("[data-hero-image]")
-    .evaluate(image => (image as HTMLImageElement).decode())
-
   const projectImages = page.locator("[data-project-image]")
-  await projectImages.last().scrollIntoViewIfNeeded()
+  await expect(projectImages.first()).toBeInViewport()
 
   for (let index = 0; index < (await projectImages.count()); index += 1) {
     const image = projectImages.nth(index)

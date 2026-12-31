@@ -46,10 +46,17 @@ const gaId = import.meta.env.PUBLIC_GA_TRACKING_ID
         crossorigin
       />
     )}
+    <link
+      rel="preload"
+      href="/fonts/newsreader-latin-500.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
 
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#13181b" />
+    <meta name="theme-color" content="#101415" />
     <meta name="robots" content={robots} />
     <link rel="canonical" href={canonical} />
     <meta property="og:title" content={pageTitle} />
@@ -88,7 +95,7 @@ const gaId = import.meta.env.PUBLIC_GA_TRACKING_ID
     <div class="flex min-h-screen flex-col">
       <a
         href="#main-content"
-        class="ink-band action-primary fixed top-3 left-3 z-[60] -translate-y-[calc(100%+1rem)] focus:translate-y-0"
+        class="action-primary fixed top-3 left-3 z-[60] -translate-y-[calc(100%+1rem)] focus:translate-y-0"
       >
         Skip to content
       </a>

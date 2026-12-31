@@ -3,31 +3,23 @@
     "id": "whoisleuth",
     "order": 1,
     "title": "WHOISleuth",
-    "eyebrow": "Domain intelligence",
-    "image": "whoisleuth.webp",
     "image_alt": "WHOISleuth compares three fictional lookalike domains and shows the evidence for one of them.",
     "githubURL": "https://github.com/slicedearth/whoisleuth",
     "deployedURL": "https://www.whoisleuth.com/demo",
     "deployedLabel": "Try the demo",
     "caseStudyURL": "https://github.com/slicedearth/whoisleuth/blob/main/docs/engineering-case-study.md",
     "caseStudyLabel": "Case study",
-    "description": "Investigate domains that imitate a brand. Compare registration records, DNS and website evidence, then save a case to track what changes.",
-    "tags": ["SvelteKit", "TypeScript", "Node.js"],
-    "presentation": "featured"
+    "description": "Investigate domains that imitate a brand. Compare registration records, DNS and website evidence, then save a case to track what changes."
   },
   {
     "id": "zoneskein",
     "order": 2,
     "title": "ZoneSkein",
-    "eyebrow": "DNS operations",
-    "image": "zoneskein.webp",
     "image_alt": "ZoneSkein illustrates the address, mail and sender policy records for example.org.",
     "githubURL": "https://github.com/slicedearth/zoneskein",
     "deployedURL": "https://www.zoneskein.com/",
     "deployedLabel": "Open workbench",
-    "description": "See how DNS connects a domain to its website and email. Compare answers from different resolvers and plan changes before publishing them.",
-    "tags": ["React", "TypeScript"],
-    "presentation": "secondary",
+    "description": "Trace the DNS records behind a website or email service. Compare resolver answers and plan changes before going live.",
     "caseStudyURL": "https://github.com/slicedearth/zoneskein/blob/main/docs/ARCHITECTURE.md",
     "caseStudyLabel": "Architecture"
   },
@@ -35,58 +27,46 @@
     "id": "breach-gazette",
     "order": 3,
     "title": "Breach Gazette",
-    "eyebrow": "Public breach records",
-    "image": "breach-gazette.webp",
     "image_alt": "Breach Gazette front page with links to the notification search and a guide to the records.",
     "githubURL": "https://github.com/slicedearth/breachgazette",
     "deployedURL": "https://breachgazette.netlify.app/",
     "deployedLabel": "Explore the data",
     "caseStudyURL": "https://github.com/slicedearth/breachgazette/blob/main/docs/methodology.md",
     "caseStudyLabel": "Methodology",
-    "description": "Search public data breach notices across jurisdictions and follow each entry back to the issuing authority.",
-    "tags": ["Python", "Astro"]
+    "description": "Search public data breach notices across jurisdictions and follow each entry back to the issuing authority."
   },
   {
     "id": "control-current",
     "order": 4,
     "title": "ControlCurrent",
-    "eyebrow": "Browser compatibility",
-    "image": "control-current.webp",
     "image_alt": "ControlCurrent compares Permissions Policy support across desktop and mobile browsers.",
     "githubURL": "https://github.com/slicedearth/controlcurrent",
     "deployedURL": "https://slicedearth.github.io/controlcurrent/",
     "deployedLabel": "Open the tool",
     "caseStudyURL": "https://github.com/slicedearth/controlcurrent/blob/main/docs/engineering-case-study.md",
     "caseStudyLabel": "Case study",
-    "description": "Choose the oldest browsers a site needs to support and see which web security features work across them.",
-    "tags": ["Astro", "TypeScript"]
+    "description": "Choose the oldest browsers a site needs to support and see which web security features work across them."
   },
   {
     "id": "contract-delta-au",
     "order": 5,
     "title": "ContractDelta AU",
-    "eyebrow": "Public procurement",
-    "image": "contract-delta-au.webp",
     "image_alt": "ContractDelta AU lists Australian Government contracts with their values before and after each amendment.",
     "githubURL": "https://github.com/slicedearth/contract-delta-au",
     "deployedURL": "https://slicedearth.github.io/contract-delta-au/",
     "deployedLabel": "Explore changes",
     "caseStudyURL": "https://github.com/slicedearth/contract-delta-au/blob/main/docs/methodology.md",
     "caseStudyLabel": "Methodology",
-    "description": "Follow amendments to Australian Government contracts. Compare values, suppliers and dates against the original AusTender notices.",
-    "tags": ["Python", "Astro"]
+    "description": "Follow amendments to Australian Government contracts. Compare values, suppliers and dates against the original AusTender notices."
   },
   {
     "id": "forty-life",
     "order": 6,
     "title": "Forty Life",
-    "eyebrow": "Magic: The Gathering",
-    "image": "forty-life.webp",
     "image_alt": "Forty Life setup with four illustrated player areas and a starting life total of 40.",
     "githubURL": "https://github.com/slicedearth/forty-life",
     "deployedURL": "https://forty-life.netlify.app/",
     "deployedLabel": "Start a game",
-    "description": "A Magic: The Gathering life counter for two to six players. Track life, poison and commander damage on one shared screen.",
-    "tags": ["Svelte", "TypeScript"]
+    "description": "A Magic: The Gathering life counter for two to six players. Track life, poison and commander damage on one shared screen."
   }
 ]

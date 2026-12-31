@@ -1,133 +1,86 @@
 ---
 import { Image } from "astro:assets"
 import type { CollectionEntry } from "astro:content"
-import { ArrowUpRight } from "@lucide/astro"
+import { ArrowUpRight, BookOpen } from "@lucide/astro"
+import GithubLogo from "../icons/GithubLogo.astro"
 
-type Props = Omit<CollectionEntry<"projects">["data"], "image"> & {
+type Props = CollectionEntry<"projects">["data"] & {
   image: ImageMetadata
+  priority: boolean
 }
+
 const {
   title,
-  eyebrow,
   image,
   image_alt: imageAlt,
   description,
-  detail,
-  caption,
-  tags,
   githubURL,
   deployedURL,
-  deployedLabel = "Open project",
+  deployedLabel,
   caseStudyURL,
   caseStudyLabel = "Read more",
-  presentation = "compact",
+  priority,
 } = Astro.props
-const isFeature = presentation !== "compact"
-const primaryLink = deployedURL ?? caseStudyURL ?? githubURL
-const primaryType = deployedURL
-  ? "project_website_link"
-  : caseStudyURL
-    ? "project_case_study_link"
-    : "project_github_link"
-const sizes = {
-  featured: "(min-width: 96rem) 56rem, (min-width: 64rem) 62vw, 100vw",
-  secondary: "(min-width: 96rem) 46rem, (min-width: 64rem) 53vw, 100vw",
-  compact: "(min-width: 96rem) 43rem, (min-width: 44rem) 50vw, 100vw",
-}[presentation]
 ---
 
-<article
-  data-project-card
-  data-project-variant={presentation}
-  class:list={["project", `project--${presentation}`]}
->
-  <header class="project-heading">
-    <p class="project-kicker">{eyebrow}</p>
-    <h3 class="project-title">{title}</h3>
-  </header>
-  <figure class="project-preview">
-    <a
-      href={primaryLink}
-      rel="noopener noreferrer"
-      target="_blank"
-      aria-label={`Open ${title}`}
-      aria-describedby="external-window-note"
-      data-analytics-type={primaryType}
-      data-analytics-item={title}
-      class="project-image-link"
-    >
+<article data-project-card class="project">
+  <a
+    href={deployedURL}
+    rel="noopener noreferrer"
+    target="_blank"
+    aria-label={`${title}: ${deployedLabel}`}
+    aria-describedby="external-window-note"
+    data-analytics-type="project_website_link"
+    data-analytics-item={title}
+    class="project-link"
+  >
+    <figure>
       <Image
         src={image}
         alt={imageAlt}
-        width={isFeature ? 1800 : 1080}
+        width={1440}
         layout="constrained"
-        sizes={sizes}
+        sizes="(min-width: 96rem) 38.25rem, (min-width: 74rem) 33.75rem, (min-width: 48rem) calc(50vw - 3.25rem), 100vw"
         quality={86}
-        loading="lazy"
+        loading={priority ? "eager" : "lazy"}
+        fetchpriority={priority ? "high" : "auto"}
         data-project-image
         class="block h-auto w-full"
       />
+    </figure>
+    <h3>
+      {title} <ArrowUpRight class="shrink-0" size={20} aria-hidden="true" />
+    </h3>
+  </a>
+  <p>{description}</p>
+  <div class="project-references">
+    <a
+      href={githubURL}
+      rel="noopener noreferrer"
+      target="_blank"
+      aria-label={`Source code for ${title}`}
+      aria-describedby="external-window-note"
+      data-analytics-type="project_github_link"
+      data-analytics-item={title}
+      class="action-text"
+    >
+      <GithubLogo class="size-4" />
+      Source code
     </a>
-    {caption && (
-      <figcaption class="mt-2 text-sm leading-relaxed text-muted">
-        {caption}
-      </figcaption>
+    {caseStudyURL && (
+      <a
+        href={caseStudyURL}
+        rel="noopener noreferrer"
+        target="_blank"
+        aria-label={`${caseStudyLabel}: ${title}`}
+        aria-describedby="external-window-note"
+        data-analytics-type="project_case_study_link"
+        data-analytics-item={title}
+        class="action-text"
+      >
+        <BookOpen size={15} aria-hidden="true" />
+        {caseStudyLabel}
+      </a>
     )}
-  </figure>
-  <div class="project-body">
-    <p class="project-description">{description}</p>
-    {detail && <p class="project-detail">{detail}</p>}
-    <div class="project-actions">
-      {deployedURL && (
-        <a
-          href={deployedURL}
-          rel="noopener noreferrer"
-          target="_blank"
-          aria-label={`${deployedLabel}: ${title}`}
-          aria-describedby="external-window-note"
-          data-analytics-type="project_website_link"
-          data-analytics-item={title}
-          class={isFeature ? "action-primary" : "action-text project-open"}
-        >
-          {deployedLabel}
-          <ArrowUpRight class="shrink-0" size={16} aria-hidden="true" />
-        </a>
-      )}
-      <div class="project-references">
-        <a
-          href={githubURL}
-          rel="noopener noreferrer"
-          target="_blank"
-          aria-label={`Source code for ${title}`}
-          aria-describedby="external-window-note"
-          data-analytics-type="project_github_link"
-          data-analytics-item={title}
-          class="action-text"
-        >
-          Source code
-          <ArrowUpRight class="shrink-0" size={14} aria-hidden="true" />
-        </a>
-        {caseStudyURL && (
-          <a
-            href={caseStudyURL}
-            rel="noopener noreferrer"
-            target="_blank"
-            aria-label={`${caseStudyLabel}: ${title}`}
-            aria-describedby="external-window-note"
-            data-analytics-type="project_case_study_link"
-            data-analytics-item={title}
-            class="action-text"
-          >
-            {caseStudyLabel}
-            <ArrowUpRight class="shrink-0" size={14} aria-hidden="true" />
-          </a>
-        )}
-      </div>
-    </div>
-    <ul class="project-tags" aria-label={`${title} technologies`}>
-      {tags.map(tag => (
-        <li>{tag}</li>
-      ))}
-    </ul>
   </div>
 </article>

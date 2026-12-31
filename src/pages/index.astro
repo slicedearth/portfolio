@@ -45,7 +45,7 @@ const structuredData = {
           "@type": "SoftwareApplication",
           name: project.data.title,
           description: project.data.description,
-          url: project.data.deployedURL ?? project.data.githubURL,
+          url: project.data.deployedURL,
           codeRepository: project.data.githubURL,
         },
       })),
@@ -61,6 +61,6 @@ const structuredData = {
     set:html={serialiseJsonLd(structuredData)}
   />
   <Hero />
-  <Projects />
+  <Projects projects={projects} />
   <About />
 </Layout>

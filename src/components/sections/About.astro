@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content"
+import { MapPin } from "@lucide/astro"
 import ToolLogo from "../icons/ToolLogo.astro"
 
 const technologies = (await getCollection("skills")).sort(
@@ -7,27 +8,30 @@ const technologies = (await getCollection("skills")).sort(
 )
 ---
 
-<section id="about" class="border-t border-line bg-surface py-10 sm:py-14">
-  <div class="site-frame about-layout">
-    <div class="max-w-[36rem]">
-      <h2 class="section-title">About</h2>
-      <p class="mt-2 font-code text-xs text-muted">Melbourne, Australia</p>
-      <h3 class="mt-6 text-lg font-semibold">How I approach projects</h3>
-      <p class="mt-2 text-lg leading-relaxed text-muted">
-        I focus on clear requirements, useful documentation and keeping
-        developers, designers and stakeholders aligned as a project progresses.
+<section id="about" class="site-frame">
+  <h2 class="section-title">About</h2>
+  <div class="about-layout">
+    <div>
+      <p>
+        I work with clients, designers and developers to agree on what a site
+        needs to do and how we&rsquo;ll test it. I document key decisions and
+        raise issues early so stakeholders know what to expect.
       </p>
+      <span class="mt-4 inline-flex items-center gap-2 text-sm text-muted">
+        <MapPin size={16} aria-hidden="true" />
+        Melbourne, Australia
+      </span>
     </div>
-    <div class="about-tools">
-      <h3 class="text-lg font-semibold">Tools &amp; technologies</h3>
-      <ul class="technology-list mt-3" aria-label="Tools and technologies">
+    <div>
+      <h3 class="font-semibold">Tools &amp; technologies</h3>
+      <ul class="technology-list" aria-label="Tools and technologies">
         {technologies.map(technology => (
           <li>
             <ToolLogo
               name={technology.data.title}
-              class="h-6 w-6 shrink-0 text-accent"
+              class="size-5 shrink-0 text-accent"
             />
-            <span>{technology.data.title}</span>
+            {technology.data.title}
           </li>
         ))}
       </ul>
