@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets"
 import type { CollectionEntry } from "astro:content"
-import { ArrowUpRight, BookOpen } from "@lucide/astro"
+import { BookOpen } from "@lucide/astro"
 import GithubLogo from "../icons/GithubLogo.astro"
 
 type Props = CollectionEntry<"projects">["data"] & {
@@ -48,9 +48,7 @@ const {
         class="block h-auto w-full"
       />
     </figure>
-    <h3>
-      {title} <ArrowUpRight class="shrink-0" size={20} aria-hidden="true" />
-    </h3>
+    <h3>{title}</h3>
   </a>
   <p>{description}</p>
   <div class="project-references">

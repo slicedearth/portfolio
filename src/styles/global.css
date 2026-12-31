@@ -82,7 +82,6 @@ body {
   font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.35;
-  text-underline-offset: 0.25em;
 }
 
 .action-primary {
@@ -92,13 +91,12 @@ body {
   color: var(--color-ink);
 }
 
-.action-text:hover,
 .action-primary:hover {
-  text-decoration: underline;
+  background: var(--color-paper);
 }
 
-.action-text:hover,
-.project-link:hover h3 {
+.action-text:is(:hover, :focus-visible),
+.project-link:is(:hover, :focus-visible) h3 {
   color: var(--color-accent);
 }
 
@@ -160,6 +158,10 @@ p {
   font-weight: 500;
 }
 
+.hero-shell .action-text:is(:hover, :focus-visible) {
+  color: var(--color-paper);
+}
+
 .section-title {
   display: flex;
   align-items: center;
@@ -186,6 +188,7 @@ p {
 
 .project-link {
   display: block;
+  margin-bottom: 0.375rem;
 }
 
 .project-link img {
@@ -195,17 +198,10 @@ p {
 }
 
 .project-link h3 {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  margin-block: 1.125rem 0.375rem;
+  margin-top: 1.125rem;
   font-size: 1.5rem;
   font-weight: 600;
   line-height: 1.25;
-}
-
-.project-link h3 svg {
-  color: var(--color-accent);
 }
 
 .project-references {
@@ -361,8 +357,7 @@ p {
 
 @media (prefers-reduced-motion: no-preference) {
   .brand-mark .brand-layer,
-  .brand-word-part,
-  .project-link svg {
+  .brand-word-part {
     transition: transform 180ms ease-out;
   }
 
@@ -386,8 +381,17 @@ p {
     transform: translate(1px, 0.6px) rotate(1.5deg);
   }
 
-  .project-link:is(:hover, :focus-visible) svg {
-    transform: translate(2px, -2px);
+  .action-text,
+  .project-link h3 {
+    transition: color 160ms ease-out;
+  }
+
+  .project-link img {
+    transition: transform 200ms ease-out;
+  }
+
+  .project-link:is(:hover, :focus-visible) img {
+    transform: translateY(-3px);
   }
 }
 
