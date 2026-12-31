@@ -12,14 +12,5 @@ Version 1.1. The complete licence is available in
   Upstream: [Instrument Sans](https://github.com/Instrument/instrument-sans).
 - **Caveat** - Copyright 2014 The Caveat Project Authors. Upstream:
   [Google Fonts: Caveat](https://github.com/googlefonts/caveat).
-- **IBM Plex Mono** - Copyright (c) 2017 IBM Corp. Reserved Font Name "Plex".
-  Upstream:
-  [Google Fonts: IBM Plex Mono](https://github.com/google/fonts/tree/main/ofl/ibmplexmono).
 - **Newsreader** - Copyright 2020 The Newsreader Project Authors. Upstream:
   [Production Type: Newsreader](https://github.com/productiontype/Newsreader).
-
-## Geographic data
-
-The hero globe uses land polygons from
-[Natural Earth](https://www.naturalearthdata.com/), which makes its vector map
-data available in the public domain.

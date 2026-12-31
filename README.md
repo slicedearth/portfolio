@@ -14,12 +14,10 @@ domain investigations and public data.
 - [axe-core](https://github.com/dequelabs/axe-core)
 
 The site renders with Astro and uses native browser controls for navigation.
-The cover uses a pre-rendered Earth illustration made with Natural Earth
-geographic data. It is served as a responsive image with no client-side
-renderer.
-
 The project gallery pairs responsive screenshots with links to the live
-projects, their source code and documentation.
+projects, their source code and documentation. Each entry in
+`src/content/projects/projects.json` uses a screenshot named after its
+`id` in `src/assets/images/projects/` (for example, `zoneskein.webp`).
 
 Node.js 24 is used locally, in CI and for Netlify builds.
 
@@ -49,7 +47,7 @@ or on the first interaction.
 | `npm run test:e2e:built`     | Reuse an existing fake-ID build for browser tests    |
 | `npm run test:analytics:off` | Build and run only the analytics-off contract        |
 | `npm run test:contracts`     | Check JSON-LD escaping and CSP parsing               |
-| `npm run brand:assets`       | Regenerate Earth, favicon and social image assets    |
+| `npm run brand:assets`       | Regenerate the favicon, touch icon and social image  |
 | `npm run format:check`       | Check source formatting                              |
 
 The performance budget caps initial and deferred JavaScript, CSS, fonts, HTML
@@ -68,5 +66,5 @@ A weekly workflow checks the public links rendered by the production build.
 ## Licensing
 
 The portfolio source is available under the [MIT licence](LICENSE.md). Bundled
-font and geographic-data details are recorded in
+font details are recorded in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

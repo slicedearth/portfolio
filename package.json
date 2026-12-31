@@ -15,7 +15,7 @@
     "check": "astro check && node node_modules/typescript7/bin/tsc --noEmit --checkers 1",
     "format": "prettier --write .prettierrc package.json \"src/**/*.{astro,js,ts,json,css}\" \"public/**/*.js\" \"scripts/**/*.ts\" \"tests/**/*.ts\" \"*.{mjs,ts,md}\" \".github/**/*.{yml,yaml,md}\"",
     "format:check": "prettier --check .prettierrc package.json \"src/**/*.{astro,js,ts,json,css}\" \"public/**/*.js\" \"scripts/**/*.ts\" \"tests/**/*.ts\" \"*.{mjs,ts,md}\" \".github/**/*.{yml,yaml,md}\"",
-    "brand:assets": "node scripts/generate-earth-illustration.ts && node scripts/generate-brand-assets.ts",
+    "brand:assets": "node scripts/generate-brand-assets.ts",
     "budget": "node scripts/check-performance-budget.ts",
     "links:check": "node scripts/check-external-links.ts",
     "security:check": "node scripts/check-csp-build.ts",
