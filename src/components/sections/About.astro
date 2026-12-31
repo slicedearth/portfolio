@@ -1,9 +1,8 @@
 ---
 import { getCollection } from "astro:content"
 import { MapPin } from "@lucide/astro"
-import ToolLogo from "../icons/ToolLogo.astro"
 
-const technologies = (await getCollection("skills")).sort(
+const groups = (await getCollection("skills")).sort(
   (a, b) => a.data.order - b.data.order,
 )
 ---
@@ -23,18 +22,15 @@ const technologies = (await getCollection("skills")).sort(
       </span>
     </div>
     <div>
-      <h3 class="font-semibold">Tools &amp; technologies</h3>
-      <ul class="technology-list" aria-label="Tools and technologies">
-        {technologies.map(technology => (
-          <li>
-            <ToolLogo
-              name={technology.data.title}
-              class="size-5 shrink-0 text-accent"
-            />
-            {technology.data.title}
-          </li>
+      <h3 class="font-semibold">Project technologies</h3>
+      <dl class="technology-list">
+        {groups.map(({ data }) => (
+          <Fragment>
+            <dt>{data.title}</dt>
+            <dd>{data.technologies.join(", ")}</dd>
+          </Fragment>
         ))}
-      </ul>
+      </dl>
     </div>
   </div>
 </section>

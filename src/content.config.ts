@@ -21,15 +21,8 @@ const skills = defineCollection({
   loader: file("src/content/skills/skills.json"),
   schema: z.object({
     order: z.number(),
-    title: z.enum([
-      "TypeScript",
-      "Svelte",
-      "React",
-      "Python",
-      "Node.js",
-      "Astro",
-      "Playwright",
-    ]),
+    title: z.string().trim().min(1),
+    technologies: z.array(z.string().trim().min(1)).min(1),
   }),
 })
 

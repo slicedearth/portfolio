@@ -276,7 +276,7 @@ test("enlarged text keeps content and navigation usable", async ({
         viewport: document.documentElement.clientWidth,
         content: document.documentElement.scrollWidth,
         clippedText: Array.from(
-          document.querySelectorAll("h1, h2, h3, p, a, li"),
+          document.querySelectorAll("h1, h2, h3, p, a, dt, dd"),
         )
           .filter(
             element =>
